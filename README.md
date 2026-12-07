@@ -70,7 +70,8 @@ US default `alpaca → finnhub → yfinance`; India default
 
 ## Verified results (this sandbox, 2026-12-07)
 
-- **38 pytest tests, all passing** (providers, sentiment, indicators, risk vetoes, paper fills, bus flow, data-source labels, backtest maths, API)
+- **46 pytest tests, all passing** (providers, sentiment, indicators, risk vetoes, paper fills, bus flow, data-source labels, backtest maths, API, + 8 packaging tests: .env loading, frozen config path, server smoke test, spec + workflow checks)
+- **One-click executable verified:** Linux binary `dist/AgenticAITrader`, 63.8 MB, starts in ~3 s, `/api/health` answers, dashboard loads, and a `.env` file next to it is picked up (News Agent switched to Gemini on a test key). The Windows `.exe` is built by GitHub Actions on release — it cannot be built on Linux.
 - **Data source that actually ran: yfinance (real, delayed ~15 min)** — no live keys were configured, so the app correctly labelled every quote `DELAYED ~15 min (yfinance)`. Real prices seen: AAPL $345.87, MSFT $450.00, NVDA $138.81, TSLA $410.65, AMZN $254.52.
 - **Backtests (real 6-month history, 127 bars each):**
 
@@ -103,6 +104,49 @@ With keys (optional):
 ```bash
 export GEMINI_API_KEY=... OPENAI_API_KEY=... ALPACA_API_KEY=... ALPACA_API_SECRET=...
 ./run.sh
+```
+
+## Download & run — no Python needed
+
+The app ships as a **one-click executable**: no Python install, no
+`pip install`, no terminal commands.
+
+1. Go to **GitHub Releases** for this repo and download the file for your
+   system:
+   - **Windows:** `AgenticAITrader-Windows.exe`
+   - **Linux:** `AgenticAITrader-Linux`
+2. (Optional) Put your API keys in a `.env` file **next to the exe** —
+   copy `.env.example` to `.env` and fill in the keys you want
+   (`GEMINI_API_KEY`, `OPENAI_API_KEY`, `ALPACA_API_KEY`, ...). With no
+   `.env` the trader still works in local mode.
+3. **Double-click the file.** It starts the server, opens the dashboard
+   in your browser at `http://127.0.0.1:8000`, and prints what it's doing
+   in the console window. Press **Ctrl+C** in that window to stop it.
+
+Your settings are saved to `config.json` next to the exe; your keys stay
+in your `.env` file and are never baked into the binary or uploaded
+anywhere.
+
+### Build it yourself
+
+```bash
+# Windows (PowerShell/CMD) or Linux/macOS — needs Python 3.11+
+python -m pip install -r requirements.txt pyinstaller
+python build_exe.py        # output: dist/AgenticAITrader[.exe]
+```
+
+**Honest limitation:** a Windows `.exe` cannot be built on Linux or macOS
+— it is built by GitHub Actions (`.github/workflows/build-exe.yml`) on a
+Windows runner every time a release is published (tag `v*`). The Linux
+binary is built the same way on `ubuntu-latest`. The Linux binary was
+verified here: 63.8 MB, starts in ~3 s, `/api/health` answers, dashboard
+loads, and a `.env` next to it is picked up (a test key made the News
+Agent actually switch to Gemini).
+
+### Run from source (Windows)
+
+```bat
+run.bat
 ```
 
 ## Architecture (text diagram)
@@ -150,9 +194,15 @@ src/agentic_ai_trader/
   coordinator.py    Orchestrator (decision loop)
   backtest.py       backtesting over real history
 app.py              FastAPI + dashboard API
+launcher.py         PyInstaller entry point (starts server, opens browser)
+trader.spec         PyInstaller spec — builds dist/AgenticAITrader[.exe]
+build_exe.py        `python build_exe.py` runs the PyInstaller build
+.env.example        copy to .env next to the exe, fill in your own keys
+run.bat             double-click runner for Windows (source checkout)
+.github/workflows/build-exe.yml   builds the Windows .exe + Linux binary on every Release
 static/index.html   dashboard
 demo.py             end-to-end demo -> samples/demo_results.json
-tests/              38 pytest tests
+tests/              46 pytest tests (incl. 8 packaging tests)
 ```
 
 *Original code, built from scratch. Not affiliated with Alpaca, Finnhub, Zerodha, Upstox, Angel One, Yahoo Finance, OpenAI, Google, or Anthropic.*

@@ -8,3 +8,8 @@ config.json
 *.log
 .DS_Store
 .pytest_cache/
+# PyInstaller build artefacts (the committed trader.spec is kept)
+dist/
+build/
+*.spec
+!trader.spec
