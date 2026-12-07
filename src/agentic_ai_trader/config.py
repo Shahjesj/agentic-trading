@@ -8,13 +8,24 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 
 from .providers import ALL_PROVIDERS
 
-CONFIG_PATH = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-    "config.json",
-)
+
+def _base_dir() -> str:
+    """Directory for user-writable files (config.json).
+
+    In a PyInstaller exe, ``__file__`` points into the temp extraction
+    folder (``_MEIPASS``), which is wiped on exit — so use the folder the
+    exe itself lives in instead. In a source checkout, use the project root.
+    """
+    if getattr(sys, "frozen", False):
+        return os.path.dirname(os.path.abspath(sys.executable))
+    return os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
+CONFIG_PATH = os.path.join(_base_dir(), "config.json")
 
 DEFAULTS = {
     "providers": {
