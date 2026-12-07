@@ -28,6 +28,10 @@
   .local { background: #30363d; color: #e6edf3; }
   button { background: #238636; color: #fff; border: 0; border-radius: 8px; padding: 9px 16px; font-size: 14px; cursor: pointer; margin-right: 8px; }
   button.secondary { background: #21262d; border: 1px solid #30363d; }
+  button.danger { background: #da3633; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  input[type="password"], input[type="text"] { background: #0d1117; color: #e6edf3; border: 1px solid #30363d; border-radius: 6px; padding: 7px; width: 100%; }
+  .warn { background: #3d2c00; border: 1px solid #9e6a03; border-radius: 8px; padding: 10px 12px; font-size: 13px; margin: 8px 0; }
   select { background: #0d1117; color: #e6edf3; border: 1px solid #30363d; border-radius: 6px; padding: 6px; }
   #feed { max-height: 420px; overflow-y: auto; font-size: 13px; }
   #feed div { padding: 6px 0; border-bottom: 1px solid #21262d; }
@@ -39,7 +43,7 @@
 </style>
 </head>
 <body>
-<div class="banner">⚠️ PAPER TRADING ONLY — simulated money · no real orders · no broker connected <small>· prices may be live, delayed, or simulated — see the badge on each symbol</small></div>
+<div class="banner" id="mode-banner">⚠️ PAPER TRADING ONLY — simulated money · no real orders · no broker connected <small>· prices may be live, delayed, or simulated — see the badge on each symbol</small></div>
 <header>
   <div><h1>🤖 Agentic AI Trader</h1><p>Five agents talking on a message bus: News → Analyst → Risk → Trader, run by the Coordinator.</p></div>
   <div><button onclick="runCycle()">▶ Run one decision cycle</button><button class="secondary" onclick="refresh()">↻ Refresh</button></div>
@@ -68,6 +72,24 @@
     </div>
   </div>
   <div>
+    <div class="card" style="margin-bottom:12px"><h2>🔌 Connect broker — real money</h2>
+      <div class="warn">This connects to a <b>stock broker account</b> (Alpaca / Zerodha), <b>not</b> a crypto wallet. Money moves only through your broker. <b>LIVE mode is real money</b> — start in BROKER-PAPER (Alpaca paper account: real broker API, fake money) and test the full pipeline first. The backtested strategy <b>lost money on all 5 stocks</b> over 6 months — live trading with it risks real losses. Nothing here is financial advice.</div>
+      <div class="row"><label>Broker</label><select id="live-broker" onchange="renderKeyFields()"><option value="alpaca">Alpaca (US stocks)</option><option value="zerodha">Zerodha Kite (India)</option></select></div>
+      <div id="live-key-fields"></div>
+      <button onclick="connectBroker()">Connect broker</button>
+      <div id="live-conn" style="font-size:13px;margin-top:6px">Not connected — paper trading only.</div>
+      <h2 style="margin-top:14px">Mode</h2>
+      <div class="row"><label>Broker mode</label><select id="live-mode"><option value="broker-paper">BROKER-PAPER (fake money)</option><option value="live">LIVE (real money)</option></select>
+      <button class="secondary" onclick="setLiveMode()">Apply mode</button></div>
+      <div class="row"><label>Live toggle</label><input type="checkbox" id="live-toggle" onchange="setLiveToggle()"> <span style="font-size:13px">Enable live trading (also needs LIVE_TRADING=true in .env)</span></div>
+      <div id="live-mode-msg" style="font-size:12px;color:#8b949e;margin-top:6px"></div>
+      <div class="row" style="margin-top:10px"><button class="danger" onclick="killSwitch()">🛑 KILL SWITCH — stop all live trading</button><button class="secondary" onclick="resumeLive()">Resume</button><button class="secondary" onclick="cancelAll()">Cancel all open orders</button></div>
+      <div id="live-safety" style="font-size:13px;margin-top:6px"></div>
+      <h2 style="margin-top:14px">⏳ Orders waiting for your approval</h2>
+      <div id="live-pending" style="font-size:13px">None — the first 10 live trades need your approval here.</div>
+      <h2 style="margin-top:14px">📋 Live order log</h2>
+      <div id="live-orders" style="font-size:13px;max-height:220px;overflow-y:auto">No live orders yet.</div>
+    </div>
     <div class="card" style="margin-bottom:12px"><h2>Agents &amp; providers</h2><div id="agents" style="font-size:13px"></div>
       <h2 style="margin-top:14px">Settings — provider per agent</h2>
       <div class="row"><label>News Agent</label><select id="prov-news"><option>gemini</option><option>openai</option><option>anthropic</option><option>local</option></select></div>
@@ -123,6 +145,7 @@ async function refresh() {
   const act = await j("/api/activity?n=60");
   document.getElementById("feed").innerHTML = act.slice().reverse().map(e =>
     `<div><span class="t">${new Date(e.timestamp).toLocaleTimeString()} · ${e.sender}</span><br>${(e.payload.message || e.type)}</div>`).join("") || "No activity yet.";
+  await loadLive();
 }
 async function runCycle() { await j("/api/run-cycle", {method: "POST"}); await refresh(); }
 async function runBacktest() {
@@ -144,6 +167,89 @@ async function saveSettings() {
   await j("/api/settings/data-sources", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({market: "IN", sources: sel("ds-in")})});
   document.getElementById("settings-msg").textContent = "Saved. Provider changes apply immediately; no key is stored.";
   await refresh();
+}
+// --- live / broker -------------------------------------------------------
+let liveKeyFields = {};
+function renderKeyFields() {
+  const broker = document.getElementById("live-broker").value;
+  const fields = (liveKeyFields[broker] || []);
+  document.getElementById("live-key-fields").innerHTML = fields.map(f =>
+    `<div class="row"><label>${f.label}</label><input type="password" id="key-${f.name}" placeholder="${f.configured ? "•••••••• (already set — leave blank to keep)" : "paste " + f.label}" autocomplete="off"></div>`).join("");
+}
+async function connectBroker() {
+  const broker = document.getElementById("live-broker").value;
+  const keys = {};
+  for (const f of (liveKeyFields[broker] || [])) {
+    const v = document.getElementById("key-" + f.name).value.trim();
+    if (v) keys[f.name] = v;
+  }
+  const r = await j("/api/live/connect", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({broker, keys})});
+  document.getElementById("live-conn").textContent = r.connected ? "✅ " + r.detail : "❌ " + r.detail;
+  await loadLive();
+}
+async function setLiveMode() {
+  const mode = document.getElementById("live-mode").value;
+  const r = await j("/api/live/mode", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({mode})});
+  document.getElementById("live-mode-msg").textContent = r.detail;
+  await loadLive();
+}
+async function setLiveToggle() {
+  const enabled = document.getElementById("live-toggle").checked;
+  const r = await j("/api/live/toggle", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({enabled})});
+  document.getElementById("live-mode-msg").textContent = r.detail;
+  await loadLive();
+}
+async function killSwitch() {
+  if (!confirm("Stop ALL live trading immediately and cancel open orders?")) return;
+  const r = await j("/api/live/kill", {method: "POST"});
+  document.getElementById("live-mode-msg").textContent = r.detail;
+  await loadLive();
+}
+async function resumeLive() {
+  const r = await j("/api/live/resume", {method: "POST"});
+  document.getElementById("live-mode-msg").textContent = r.detail;
+  await loadLive();
+}
+async function cancelAll() {
+  const r = await j("/api/live/cancel-all", {method: "POST"});
+  document.getElementById("live-mode-msg").textContent = r.detail;
+  await loadLive();
+}
+async function approveOrder(id) { await j("/api/live/approve", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({pending_id: id})}); await loadLive(); }
+async function rejectOrder(id) { await j("/api/live/reject", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({pending_id: id})}); await loadLive(); }
+async function loadLive() {
+  const s = await j("/api/live/status");
+  liveKeyFields = s.key_fields || {};
+  if (!document.getElementById("live-key-fields").innerHTML) renderKeyFields();
+  const banner = document.getElementById("mode-banner");
+  if (s.mode === "LIVE") {
+    banner.innerHTML = "🔴 LIVE TRADING — REAL MONEY · broker: " + (s.broker || "?") + " · kill switch available below";
+    banner.style.background = "#da3633";
+  } else if (s.mode === "BROKER-PAPER") {
+    banner.innerHTML = "🟡 BROKER-PAPER — real broker API, fake money · broker: " + (s.broker || "?") + " <small>· no real money at stake</small>";
+    banner.style.background = "#9e6a03";
+  } else {
+    banner.innerHTML = "⚠️ PAPER TRADING ONLY — simulated money · no real orders · no broker connected <small>· prices may be live, delayed, or simulated — see the badge on each symbol</small>";
+    banner.style.background = "#b45309";
+  }
+  document.getElementById("live-conn").textContent = s.connected
+    ? `✅ ${s.detail}` + (s.balance ? ` · balance ${s.balance.currency} ${s.balance.equity.toLocaleString()} (cash ${s.balance.cash.toLocaleString()})` : "")
+    : "❌ " + s.detail;
+  document.getElementById("live-mode").value = s.broker_mode;
+  document.getElementById("live-toggle").checked = s.live_toggle;
+  const L = s.limits;
+  document.getElementById("live-safety").innerHTML =
+    `Mode: <b>${s.mode}</b> · broker: <b>${s.broker || "none"}</b> · live opt-in: env ${s.live_env_opt_in ? "✅" : "❌"} / toggle ${s.live_toggle ? "✅" : "❌"}<br>` +
+    `Hard limits: ${L.max_risk_per_trade_pct}% risk/trade · ${L.max_position_pct}% max position · ${L.max_daily_loss_pct}% daily loss halt · ${L.max_drawdown_pct}% drawdown halt · max order $${L.max_order_value_usd.toLocaleString()} / ₹${L.max_order_value_inr.toLocaleString()}<br>` +
+    (s.kill_switch ? '<span class="red"><b>🛑 KILL SWITCH ENGAGED</b></span><br>' : "") +
+    (s.halted ? `<span class="red"><b>Halted:</b> ${s.halt_reason}</span><br>` : "") +
+    `Live trades executed: ${s.live_trades_executed} · approvals left for first ${L.approval_first_n}: ${s.approval_remaining}`;
+  const pend = await j("/api/live/pending");
+  document.getElementById("live-pending").innerHTML = pend.length ? pend.map(p =>
+    `<div style="border-bottom:1px solid #21262d;padding:6px 0"><b>${p.action} ${p.shares} ${p.symbol} @ ${p.price}</b> · ${p.agent} · ${p.risk_check}<br><span style="color:#8b949e">${p.reasoning || ""}</span><br><button onclick="approveOrder('${p.id}')">✅ Approve</button><button class="secondary" onclick="rejectOrder('${p.id}')">✖ Reject</button></div>`).join("") : "None — the first 10 live trades need your approval here.";
+  const orders = await j("/api/live/orders?n=20");
+  document.getElementById("live-orders").innerHTML = orders.length ? orders.slice().reverse().map(o =>
+    `<div style="border-bottom:1px solid #21262d;padding:4px 0"><span class="t">${o.timestamp}</span> <b>[${o.mode}]</b> ${o.action} ${o.shares} ${o.symbol} @ ${o.price} — <b>${o.status}</b> · ${o.risk_check}${o.broker_order_id ? " · order " + o.broker_order_id : ""}<br><span style="color:#8b949e">${o.agent}: ${o.reasoning || ""}</span></div>`).join("") : "No live orders yet.";
 }
 refresh(); setInterval(refresh, 15000);
 </script>
