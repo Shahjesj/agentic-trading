@@ -1,9 +1,12 @@
 # Agentic AI Trader
 
-> ⚠️ **PAPER TRADING ONLY — simulated money, real (or simulated) market data.
-> No brokerage connection, no real orders, no real money, ever.** This system
-> cannot lose you real money because it never touches real money. It is a
-> learning and research tool, not financial advice.
+> ⚠️ **PAPER TRADING BY DEFAULT — simulated money, real (or simulated)
+> market data.** With no broker connected, this system cannot lose you
+> real money because it never touches real money. Live (real-money)
+> trading exists behind an explicit opt-in (`LIVE_TRADING=true` in `.env`
+> **and** a dashboard toggle) with hard safety limits — see
+> [Real-money trading (LIVE)](#real-money-trading-live--opt-in-with-hard-safety-limits).
+> It is a learning and research tool, not financial advice.
 
 A multi-agent AI trading system where five agents actually talk to each other
 over a message bus — they don't just call each other's functions:
@@ -28,6 +31,51 @@ Market Agent ┘        (all coordinated by the Coordinator, every step logged)
 - **Default data source is real:** yfinance (free, real prices, ~15 min delayed) for live prices and historical data for backtesting. Paper orders fill at the real current price.
 - **Live data (optional):** if you add a free key, the system tries live feeds first — Alpaca (live US quotes, free paper-trading account) and Finnhub (free tier, real-time US quotes) for the US; Zerodha Kite Connect, Upstox, and Angel One for India. True tick-by-tick live data normally needs a broker/exchange feed — these free routes give near-real-time quotes, not exchange ticks.
 - **Fallbacks are labelled:** if no live key is configured the app runs on delayed yfinance and says so. If yfinance is unreachable it uses a simulated feed labelled **SIMULATED DATA**. The dashboard shows, per symbol: data source, live vs delayed, last tick time, and latency. Nothing ever pretends delayed is live.
+
+## Real-money trading (LIVE) — opt-in, with hard safety limits
+
+> ⚠️ **LIVE mode trades real money and can lose it.** The backtested
+> strategy **lost money on all 5 symbols over 6 months** (see the table
+> below) — live trading with it risks real losses. Nothing here is
+> financial advice, and no profit is promised anywhere. Start in
+> BROKER-PAPER mode and test the whole pipeline before touching LIVE.
+
+This connects to a **stock broker account** (Alpaca / Zerodha Kite) —
+**not** a crypto wallet. No wallet is involved; money moves only
+through your broker account, and only when you approve it.
+
+### Brokers
+
+| Broker | Market | Env vars | How to get keys |
+|---|---|---|---|
+| Alpaca | US stocks | `APCA_API_KEY_ID`, `APCA_API_SECRET_KEY` (or the older `ALPACA_API_KEY` / `ALPACA_API_SECRET`) | Free account at alpaca.markets → API Keys. Paper keys work for BROKER-PAPER; live keys for LIVE |
+| Zerodha Kite | India (NSE) | `KITE_API_KEY`, `KITE_ACCESS_TOKEN` | Kite Connect app at kite.trade → API keys; the access token is a daily session token — regenerate each morning from the login flow |
+
+### Modes — every screen and log line is labelled
+
+| Mode | What happens |
+|---|---|
+| `PAPER` (default) | Simulated paper engine only. No broker, no real orders. |
+| `BROKER-PAPER` | Real broker API, fake money. Alpaca paper account (https://paper-api.alpaca.markets). **This is how you test the live pipeline with zero real money at stake.** Zerodha Kite has no paper mode — with Kite, BROKER-PAPER only checks the connection/balance; orders are refused until LIVE. |
+| `LIVE` | Real money. Needs **both**: `LIVE_TRADING=true` in `.env` **and** the dashboard "Enable live trading" toggle. Either one off = no live orders. |
+
+### Enable it, step by step
+
+1. Open an Alpaca paper account (free) and copy the API key + secret.
+2. In the dashboard, open **Connect broker**, pick Alpaca, paste the keys, click **Connect broker**. Keys are written to the local `.env` file only — never to git, never to logs.
+3. Set broker mode to **BROKER-PAPER**, run decision cycles, and approve the queued orders on the dashboard. Watch the live order log.
+4. Only when that works end to end: add `LIVE_TRADING=true` to `.env`, restart, set mode to **LIVE**, turn on the dashboard toggle, and start with a small account.
+
+### Safety limits (hard-coded, never delegated to an LLM)
+
+- **Max 1% risk per trade** (position sized from the stop-loss distance)
+- **Max 5% of equity in one symbol**
+- **Max order value: $5,000** (USD) / **₹100,000** (INR)
+- **Max 2% daily loss** — trading halts for the rest of the day, auto-resets tomorrow
+- **Max 10% total drawdown** — trading halts until **manually** re-enabled in the dashboard
+- **Approval queue (default ON):** the first **10 live trades** wait for your Approve/Reject on the dashboard. Stop-loss / take-profit exits bypass the queue — closing a position must never wait for a tap.
+- **Kill switch:** the dashboard button (or a `KILL_SWITCH` file in the app folder) stops all live trading immediately and cancels open orders.
+- Every live order is logged with agent, reasoning, price, size, the risk check that passed it, and the broker order id (`live_orders.jsonl`).
 
 ## Pluggable AI providers
 
@@ -63,6 +111,7 @@ US default `alpaca → finnhub → yfinance`; India default
 ## Features
 
 - Live paper-trading sessions (run decision cycles from the dashboard)
+- **Live broker trading (opt-in):** Alpaca (US, paper + live) and Zerodha Kite (India) behind one adapter interface; dashboard "Connect broker", mode labels (PAPER / BROKER-PAPER / LIVE), kill switch, approval queue for the first 10 live trades, and a full live order log
 - Backtesting over real 6-month yfinance history (return, win rate, max drawdown, trades, vetoes)
 - Portfolio value chart, positions with stop-loss / take-profit, agent activity feed
 - CSV-free, SQLite-free design: state lives in memory per run; backtest/demo results are saved to `samples/demo_results.json`
@@ -70,7 +119,7 @@ US default `alpaca → finnhub → yfinance`; India default
 
 ## Verified results (this sandbox, 2026-12-07)
 
-- **46 pytest tests, all passing** (providers, sentiment, indicators, risk vetoes, paper fills, bus flow, data-source labels, backtest maths, API, + 8 packaging tests: .env loading, frozen config path, server smoke test, spec + workflow checks)
+- **71 pytest tests, all passing** (providers, sentiment, indicators, risk vetoes, paper fills, bus flow, data-source labels, backtest maths, API, + 8 packaging tests: .env loading, frozen config path, server smoke test, spec + workflow checks, + 25 live-trading tests: mocked Alpaca/Kite adapters, live opt-in gating, kill switch, daily-loss/drawdown halts, approval queue, key redaction)
 - **One-click executable verified:** Linux binary `dist/AgenticAITrader`, 63.8 MB, starts in ~3 s, `/api/health` answers, dashboard loads, and a `.env` file next to it is picked up (News Agent switched to Gemini on a test key). The Windows `.exe` is built by GitHub Actions on release — it cannot be built on Linux.
 - **Data source that actually ran: yfinance (real, delayed ~15 min)** — no live keys were configured, so the app correctly labelled every quote `DELAYED ~15 min (yfinance)`. Real prices seen: AAPL $345.87, MSFT $450.00, NVDA $138.81, TSLA $410.65, AMZN $254.52.
 - **Backtests (real 6-month history, 127 bars each):**
@@ -171,7 +220,7 @@ run.bat
 
 ## Honest limitations
 
-- **Paper trading only.** There is no broker integration for orders, by design. Adding a real broker later would mean: a broker adapter in `trader.py` behind an explicit `--live` flag, real-money risk checks, and exchange approval — out of scope here, and never do it without understanding the risk.
+- **Live trading is real money and can lose it.** The verified backtests above lost money on all 5 symbols. The live safety limits cap losses, they do not prevent them. A live broker account was **not** tested here — no broker keys were available in this sandbox, so the live path is verified with mocked broker responses only (see `tests/test_live.py`). Test BROKER-PAPER mode with your own Alpaca paper keys before enabling LIVE.
 - Sentiment is simple keyword-based unless an LLM key is set; keyword sentiment can misread headlines ("Better Buy" scores positive).
 - Backtests use daily bars and the same simple strategy; they do not predict future returns. The verified backtests above lost money.
 - Live feeds are near-real-time quotes, not tick-by-tick exchange data; yfinance is delayed ~15 minutes.
@@ -191,8 +240,15 @@ src/agentic_ai_trader/
   analyst.py        Analyst Agent
   risk.py           Risk Agent (hard limits, vetoes, position sizing)
   trader.py         PaperEngine + Trader Agent
-  coordinator.py    Orchestrator (decision loop)
+  coordinator.py    Orchestrator (decision loop; routes to the live broker when connected)
   backtest.py       backtesting over real history
+  live/             live (real-money) trading: broker adapters, safety, manager
+    base.py         BrokerAdapter interface (place_order / positions / balance / cancel_all)
+    alpaca_adapter.py  Alpaca (US) via alpaca-py, paper + live
+    kite_adapter.py    Zerodha Kite (India) via kiteconnect
+    safety.py       live hard limits (1% risk, 5% position, 2% daily loss, 10% drawdown, kill switch)
+    manager.py      LiveManager: mode gating, approval queue, order log, stop exits
+    keys.py         broker keys -> local .env only (never git, never logs)
 app.py              FastAPI + dashboard API
 launcher.py         PyInstaller entry point (starts server, opens browser)
 trader.spec         PyInstaller spec — builds dist/AgenticAITrader[.exe]
@@ -202,7 +258,7 @@ run.bat             double-click runner for Windows (source checkout)
 .github/workflows/build-exe.yml   builds the Windows .exe + Linux binary on every Release
 static/index.html   dashboard
 demo.py             end-to-end demo -> samples/demo_results.json
-tests/              46 pytest tests (incl. 8 packaging tests)
+tests/              71 pytest tests (incl. 8 packaging tests + 25 live-trading tests)
 ```
 
 *Original code, built from scratch. Not affiliated with Alpaca, Finnhub, Zerodha, Upstox, Angel One, Yahoo Finance, OpenAI, Google, or Anthropic.*

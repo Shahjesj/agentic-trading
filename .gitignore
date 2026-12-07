@@ -4,6 +4,9 @@ __pycache__/
 venv/
 .env
 config.json
+# live-trading state (order log + kill-switch flag) — never commit
+live_orders.jsonl
+KILL_SWITCH
 *.db
 *.log
 .DS_Store

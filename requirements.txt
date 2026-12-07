@@ -6,3 +6,5 @@ httpx
 yfinance
 feedparser
 pytest
+alpaca-py
+kiteconnect
