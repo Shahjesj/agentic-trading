@@ -28,6 +28,9 @@ def _base_dir() -> str:
 CONFIG_PATH = os.path.join(_base_dir(), "config.json")
 
 DEFAULTS = {
+    # Profile shown in the dashboard header avatar (display name +
+    # trading nickname). No email, no keys — keys live in .env only.
+    "profile": {"display_name": "", "nickname": ""},
     "providers": {
         "news": "gemini",
         "analyst": "openai",
@@ -70,7 +73,7 @@ class Settings:
             try:
                 with open(self.path) as f:
                     saved = json.load(f)
-                for key in ("providers", "data_sources", "live"):
+                for key in ("providers", "data_sources", "live", "profile"):
                     if isinstance(saved.get(key), dict):
                         self.data[key].update(saved[key])
                 for key in ("symbols", "starting_capital", "max_risk_per_trade_pct",
@@ -96,6 +99,39 @@ class Settings:
     @property
     def symbols(self) -> list:
         return self.data["symbols"]
+
+    @property
+    def profile(self) -> dict:
+        return self.data["profile"]
+
+    def set_profile(self, display_name: str = "", nickname: str = "") -> dict:
+        """Save the profile (header avatar). Names only — no keys here."""
+        self.data["profile"] = {
+            "display_name": (display_name or "").strip()[:60],
+            "nickname": (nickname or "").strip()[:60],
+        }
+        self.save()
+        return self.data["profile"]
+
+    def set_symbols(self, symbols: list) -> bool:
+        clean = [str(s).strip().upper() for s in symbols
+                 if isinstance(s, str) and s.strip()][:20]
+        if not clean:
+            return False
+        self.data["symbols"] = clean
+        self.save()
+        return True
+
+    def set_starting_capital(self, capital: float) -> bool:
+        try:
+            value = float(capital)
+        except (TypeError, ValueError):
+            return False
+        if value <= 0 or value > 100_000_000:
+            return False
+        self.data["starting_capital"] = value
+        self.save()
+        return True
 
     def set_provider(self, agent: str, provider: str) -> bool:
         if agent not in self.data["providers"]:
