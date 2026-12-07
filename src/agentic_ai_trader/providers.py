@@ -26,6 +26,13 @@ ENV_VARS = {
     "openai": "OPENAI_API_KEY",
     "anthropic": "ANTHROPIC_API_KEY",
 }
+# Broker keys are also secrets — redact their values out of any log text.
+BROKER_ENV_VARS = [
+    "APCA_API_KEY_ID", "APCA_API_SECRET_KEY",
+    "ALPACA_API_KEY", "ALPACA_API_SECRET",
+    "KITE_API_KEY", "KITE_ACCESS_TOKEN",
+    "UPSTOX_API_KEY", "ANGEL_API_KEY", "ANGEL_JWT",
+]
 ALL_PROVIDERS = ["gemini", "openai", "anthropic", "local"]
 
 _KEY_RE = re.compile(r"(sk-[A-Za-z0-9\-_]{4,}|AIza[0-9A-Za-z\-_]{10,}|sk-ant-[A-Za-z0-9\-_]{4,})")
@@ -36,7 +43,7 @@ def redact(text: str) -> str:
     if not text:
         return text
     out = _KEY_RE.sub("[REDACTED-KEY]", text)
-    for env_var in ENV_VARS.values():
+    for env_var in list(ENV_VARS.values()) + BROKER_ENV_VARS:
         value = os.environ.get(env_var)
         if value and len(value) > 6 and value in out:
             out = out.replace(value, "[REDACTED-KEY]")

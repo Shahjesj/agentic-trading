@@ -18,9 +18,10 @@ class Coordinator(Agent):
 
     def __init__(self, bus: MessageBus, settings, market_agent=None,
                  news_agent=None, analyst_agent=None, risk_agent=None,
-                 trader_agent=None, engine=None):
+                 trader_agent=None, engine=None, live_manager=None):
         super().__init__(bus)
         self.settings = settings
+        self.live_manager = live_manager  # None = paper engine only
         self.engine = engine or PaperEngine(settings.data.get("starting_capital", 100_000.0))
         self.market = market_agent or MarketDataAgent(bus, settings.data_sources)
         self.news = news_agent or NewsAgent(bus, settings.providers.get("news", "local"))
@@ -56,7 +57,12 @@ class Coordinator(Agent):
             self.news.scan(symbols)
         quotes = self.market.get_quotes(symbols)
         prices = {s: q.price for s, q in quotes.items()}
-        # stop-loss / take-profit exits first
+        # stop-loss / take-profit exits first (paper engine, or live broker)
+        live = getattr(self, "live_manager", None)
+        if live is not None and live.active:
+            for exit in live.check_stops(prices):
+                self.say(f"🎯 LIVE EXIT {exit['symbol']}: {exit['reason']} "
+                         f"({exit.get('status', '')})", symbol=exit["symbol"])
         for fill in self.engine.check_stops(prices):
             self.say(f"🎯 EXIT {fill.symbol}: stop/target hit, sold {fill.shares} @ ${fill.price:.2f}",
                      symbol=fill.symbol)
@@ -71,7 +77,13 @@ class Coordinator(Agent):
                 continue
             stop, target = self.risk.suggest_stops(quotes[symbol].price, signal["action"])
             if signal["action"] == "BUY":
-                shares = self.risk.size_position(self.engine.equity(prices), quotes[symbol].price, stop)
+                if live is not None and live.active:
+                    # live sizing: 1% risk / 5% position / max order value
+                    shares = live.safety.size_position(
+                        self.engine.equity(prices), quotes[symbol].price, stop,
+                        currency=live.adapter.currency)
+                else:
+                    shares = self.risk.size_position(self.engine.equity(prices), quotes[symbol].price, stop)
             else:
                 pos = self.engine.positions.get(symbol)
                 shares = pos.shares if pos else 0
@@ -86,6 +98,21 @@ class Coordinator(Agent):
                 continue
             if shares <= 0:
                 actions.append({**signal, "executed": False, "veto": "position size is 0"})
+                continue
+            live = getattr(self, "live_manager", None)
+            if live is not None and live.active:
+                # Route to the real broker (or its approval queue) instead
+                # of the simulated paper engine.
+                result = live.execute(order, agent="analyst",
+                                      reasoning=signal["reasoning"])
+                status = result["status"]
+                actions.append({**signal,
+                                "executed": status == "executed",
+                                "veto": None if status in ("executed", "pending-approval")
+                                        else result.get("detail"),
+                                "live_status": status,
+                                "pending_id": result.get("pending_id"),
+                                "fill_price": None, "shares": shares})
                 continue
             fill = self.trader.execute(order)
             actions.append({**signal, "executed": fill is not None, "veto": None,

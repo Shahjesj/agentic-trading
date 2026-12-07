@@ -46,6 +46,9 @@ DEFAULTS = {
     "max_daily_loss_pct": 5.0,
     "max_drawdown_pct": 15.0,
     "max_exposure_pct": 60.0,
+    # Live (real-money) trading — OFF by default. Broker choice + mode
+    # only; keys live in .env, never here. See live/safety.py.
+    "live": {"broker": None, "mode": "broker-paper", "live_enabled": False},
 }
 
 VALID_DATA_SOURCES = ["alpaca", "finnhub", "zerodha", "upstox", "angelone", "yfinance", "simulated"]
@@ -67,7 +70,7 @@ class Settings:
             try:
                 with open(self.path) as f:
                     saved = json.load(f)
-                for key in ("providers", "data_sources"):
+                for key in ("providers", "data_sources", "live"):
                     if isinstance(saved.get(key), dict):
                         self.data[key].update(saved[key])
                 for key in ("symbols", "starting_capital", "max_risk_per_trade_pct",
