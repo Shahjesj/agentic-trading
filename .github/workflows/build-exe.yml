@@ -1,0 +1,66 @@
+name: Build executables
+
+# Builds the one-click executables when you publish a release.
+# Push a tag like v1.0.0 and create a GitHub Release from it — the
+# Windows .exe and the Linux binary are attached to the release.
+# A Windows .exe cannot be built on Linux, which is why this workflow
+# runs on windows-latest (and ubuntu-latest for the Linux binary).
+on:
+  release:
+    types: [published]
+
+jobs:
+  build:
+    name: Build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            asset_name: AgenticAITrader-Windows.exe
+            binary_path: dist/AgenticAITrader.exe
+          - os: ubuntu-latest
+            asset_name: AgenticAITrader-Linux
+            binary_path: dist/AgenticAITrader
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Smoke-test the app (pytest)
+        run: python -m pytest tests/ -q
+
+      - name: Build executable
+        run: python build_exe.py
+
+      - name: Verify the binary starts
+        shell: bash
+        run: |
+          BIN="${{ matrix.binary_path }}"
+          test -f "$BIN"
+          if [ "${{ matrix.os }}" = "ubuntu-latest" ]; then
+            ./"$BIN" &
+            PID=$!
+            sleep 20
+            curl -fsS http://127.0.0.1:8000/api/health
+            kill $PID || true
+          fi
+
+      - name: Upload release asset
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ github.event.release.upload_url }}
+          asset_path: ${{ matrix.binary_path }}
+          asset_name: ${{ matrix.asset_name }}
+          asset_content_type: application/octet-stream
