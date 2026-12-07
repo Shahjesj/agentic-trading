@@ -39,6 +39,26 @@
   canvas { width: 100%; height: 180px; }
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
   .row label { width: 130px; color: #8b949e; font-size: 13px; }
+  .avatar { width: 42px; height: 42px; border-radius: 50%; background: #14b8a6; color: #042f2e; font-weight: 800; font-size: 16px; border: 2px solid #2dd4bf; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; margin: 0 0 0 8px; vertical-align: middle; }
+  .avatar:hover { background: #2dd4bf; }
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 50; display: none; }
+  .overlay.open { display: block; }
+  .panel { position: fixed; top: 0; right: 0; height: 100%; width: 430px; max-width: 94vw; background: #161b22; border-left: 1px solid #30363d; z-index: 51; transform: translateX(105%); transition: transform .25s ease; overflow-y: auto; padding: 18px 20px 32px; }
+  .panel.open { transform: translateX(0); }
+  .panel h2 { margin: 0 0 4px; font-size: 18px; }
+  .panel h3 { margin: 22px 0 8px; font-size: 13px; color: #8b949e; text-transform: uppercase; letter-spacing: .5px; border-top: 1px solid #21262d; padding-top: 16px; }
+  .panel h3:first-of-type { border-top: 0; padding-top: 0; }
+  .panel .row label { width: 150px; }
+  .panel input[type="text"], .panel input[type="password"], .panel input[type="number"] { background: #0d1117; color: #e6edf3; border: 1px solid #30363d; border-radius: 6px; padding: 7px; width: 100%; }
+  .panel .field { flex: 1; min-width: 0; }
+  .panel #pf-ai-keys .row, .panel #pf-broker-keys .row { flex-wrap: wrap; }
+  .panel #pf-ai-keys .field, .panel #pf-broker-keys .field { flex: 1 1 100%; }
+  .mini { background: #21262d; border: 1px solid #30363d; padding: 5px 10px; font-size: 12px; border-radius: 6px; margin: 0; }
+  .status-ok { color: #3fb950; font-weight: 700; font-size: 12px; }
+  .status-bad { color: #f85149; font-weight: 700; font-size: 12px; }
+  .status-none { color: #8b949e; font-size: 12px; }
+  .close-x { float: right; background: #21262d; border: 1px solid #30363d; padding: 5px 12px; border-radius: 6px; margin: 0; }
+  .danger-zone { border: 1px solid #da3633; border-radius: 10px; padding: 12px; margin-top: 8px; }
   @media (max-width: 900px) { .grid { grid-template-columns: 1fr 1fr; } .main { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -46,7 +66,7 @@
 <div class="banner" id="mode-banner">⚠️ PAPER TRADING ONLY — simulated money · no real orders · no broker connected <small>· prices may be live, delayed, or simulated — see the badge on each symbol</small></div>
 <header>
   <div><h1>🤖 Agentic AI Trader</h1><p>Five agents talking on a message bus: News → Analyst → Risk → Trader, run by the Coordinator.</p></div>
-  <div><button onclick="runCycle()">▶ Run one decision cycle</button><button class="secondary" onclick="refresh()">↻ Refresh</button></div>
+  <div><button onclick="runCycle()">▶ Run one decision cycle</button><button class="secondary" onclick="refresh()">↻ Refresh</button><button class="avatar" id="avatar-btn" onclick="openSettings()" title="Profile & settings">?</button></div>
 </header>
 
 <div class="grid">
@@ -102,6 +122,49 @@
     <div class="card"><h2>Agent activity feed</h2><div id="feed"></div></div>
   </div>
 </div>
+
+<div class="overlay" id="settings-overlay" onclick="closeSettings()"></div>
+<aside class="panel" id="settings-panel" aria-label="Profile and settings">
+  <button class="close-x" onclick="closeSettings()">✕ Close</button>
+  <h2>⚙️ Profile &amp; Settings</h2>
+  <p style="color:#8b949e;font-size:13px;margin:4px 0 0">Your keys live in the local <code>.env</code> file only — never on GitHub, never shown in full.</p>
+
+  <h3>👤 Profile</h3>
+  <div class="row"><label>Display name</label><div class="field"><input type="text" id="pf-name" placeholder="e.g. Shakhar Deb" autocomplete="off"></div></div>
+  <div class="row"><label>Trading nickname</label><div class="field"><input type="text" id="pf-nick" placeholder="e.g. Shahjesj" autocomplete="off"></div></div>
+  <button onclick="saveProfile()">Save profile</button>
+  <span id="pf-msg" style="font-size:12px;color:#8b949e"></span>
+
+  <h3>🤖 AI API keys</h3>
+  <div id="pf-ai-keys"></div>
+  <button onclick="saveAiKeys()">Save AI keys</button>
+  <span id="pf-ai-msg" style="font-size:12px;color:#8b949e"></span>
+
+  <h3>🔌 Broker keys</h3>
+  <div class="row"><label>Broker</label><select id="pf-broker" onchange="renderPanelBrokerFields()"><option value="alpaca">Alpaca (US stocks)</option><option value="zerodha">Zerodha Kite (India)</option></select></div>
+  <div id="pf-broker-keys"></div>
+  <div class="row"><button onclick="saveBrokerKeys()">Save &amp; connect broker</button></div>
+  <div id="pf-broker-msg" style="font-size:13px"></div>
+
+  <h3>📈 Trading settings</h3>
+  <div class="row"><label>Symbols</label><div class="field"><input type="text" id="pf-symbols" placeholder="AAPL, MSFT, NVDA, TSLA, AMZN" autocomplete="off"></div></div>
+  <div class="row"><label>Starting capital</label><div class="field"><input type="number" id="pf-capital" min="1" step="any"></div></div>
+  <div class="row"><label>Broker mode</label><select id="pf-mode"><option value="broker-paper">BROKER-PAPER (fake money)</option><option value="live">LIVE (real money)</option></select>
+  <button class="secondary" onclick="setPanelMode()">Apply mode</button></div>
+  <div class="row"><label>Live toggle</label><input type="checkbox" id="pf-live-toggle" onchange="setPanelToggle()"> <span style="font-size:13px">Enable live trading (also needs LIVE_TRADING=true in .env)</span></div>
+  <div id="pf-mode-msg" style="font-size:12px;color:#8b949e;margin-top:6px"></div>
+  <div id="pf-limits" style="font-size:13px;margin-top:8px"></div>
+  <button onclick="saveTrading()">Save trading settings</button>
+  <span id="pf-trade-msg" style="font-size:12px;color:#8b949e"></span>
+
+  <h3>⛔ Danger zone</h3>
+  <div class="danger-zone">
+    <div class="row"><button class="danger" onclick="panelKill()">🛑 KILL SWITCH — stop all live trading</button><button class="secondary" onclick="panelResume()">Resume</button></div>
+    <div class="row"><button class="secondary" onclick="panelDisconnect()">Disconnect broker</button>
+    <button class="danger" onclick="clearAllKeys()">Clear ALL saved keys</button></div>
+    <div id="pf-danger-msg" style="font-size:12px;color:#8b949e;margin-top:6px">Clearing keys removes them from the local .env file. The kill switch stops live trading and cancels open orders.</div>
+  </div>
+</aside>
 
 <script>
 async function j(u, o) { const r = await fetch(u, o); return r.json(); }
@@ -251,6 +314,167 @@ async function loadLive() {
   document.getElementById("live-orders").innerHTML = orders.length ? orders.slice().reverse().map(o =>
     `<div style="border-bottom:1px solid #21262d;padding:4px 0"><span class="t">${o.timestamp}</span> <b>[${o.mode}]</b> ${o.action} ${o.shares} ${o.symbol} @ ${o.price} — <b>${o.status}</b> · ${o.risk_check}${o.broker_order_id ? " · order " + o.broker_order_id : ""}<br><span style="color:#8b949e">${o.agent}: ${o.reasoning || ""}</span></div>`).join("") : "No live orders yet.";
 }
+// --- profile & settings panel -------------------------------------------
+const AI_KEY_DEFS = [["GEMINI_API_KEY", "Gemini"], ["OPENAI_API_KEY", "OpenAI"], ["ANTHROPIC_API_KEY", "Anthropic"]];
+const BROKER_KEY_DEFS = {
+  alpaca: [["APCA_API_KEY_ID", "Alpaca key ID"], ["APCA_API_SECRET_KEY", "Alpaca secret key"]],
+  zerodha: [["KITE_API_KEY", "Kite API key"], ["KITE_ACCESS_TOKEN", "Kite access token (expires daily)"]],
+};
+let profileData = null;
+function initialsOf(name, nick) {
+  const src = (name || nick || "").trim();
+  if (!src) return "?";
+  const parts = src.split(/\s+/);
+  return (parts[0][0] + (parts[1] ? parts[1][0] : "")).toUpperCase();
+}
+function openSettings() {
+  document.getElementById("settings-panel").classList.add("open");
+  document.getElementById("settings-overlay").classList.add("open");
+  loadProfile();
+}
+function closeSettings() {
+  document.getElementById("settings-panel").classList.remove("open");
+  document.getElementById("settings-overlay").classList.remove("open");
+}
+function togglePw(id, btn) {
+  const el = document.getElementById(id);
+  el.type = el.type === "password" ? "text" : "password";
+  btn.textContent = el.type === "password" ? "Show" : "Hide";
+}
+function statusBadge(st, tested) {
+  if (tested === true) return '<span class="status-ok">✓ Valid</span>';
+  if (tested === false) return '<span class="status-bad">✗ Invalid</span>';
+  return st.configured ? `<span class="status-ok">Set ${st.masked}</span>` : '<span class="status-none">Not set</span>';
+}
+function renderAiKeys() {
+  const ai = (profileData && profileData.ai_keys) || {};
+  document.getElementById("pf-ai-keys").innerHTML = AI_KEY_DEFS.map(([name, label]) => {
+    const st = ai[name] || {configured: false, masked: ""};
+    return `<div class="row"><label>${label}</label><div class="field"><input type="password" id="ai-${name}" placeholder="${st.configured ? st.masked + " — leave blank to keep" : "paste " + label + " key"}" autocomplete="off"></div>` +
+      `<button class="mini" onclick="togglePw('ai-${name}', this)">Show</button>` +
+      `<button class="mini" onclick="testKey('${name}')">Test</button>` +
+      `<button class="mini" onclick="clearKey('${name}')" title="Remove this key">✕</button></div>` +
+      `<div style="font-size:12px;margin:-2px 0 6px 158px"><span id="ai-status-${name}">${statusBadge(st)}</span></div>`;
+  }).join("");
+}
+function renderPanelBrokerFields() {
+  const broker = document.getElementById("pf-broker").value;
+  const bk = (profileData && profileData.broker_keys && profileData.broker_keys[broker]) || {};
+  document.getElementById("pf-broker-keys").innerHTML = BROKER_KEY_DEFS[broker].map(([name, label]) => {
+    const st = bk[name] || {configured: false, masked: ""};
+    return `<div class="row"><label>${label}</label><div class="field"><input type="password" id="bk-${name}" placeholder="${st.configured ? st.masked + " — leave blank to keep" : "paste " + label}" autocomplete="off"></div>` +
+      `<button class="mini" onclick="togglePw('bk-${name}', this)">Show</button>` +
+      `<button class="mini" onclick="clearKey('${name}')" title="Remove this key">✕</button></div>` +
+      `<div style="font-size:12px;margin:-2px 0 6px 158px"><span id="bk-status-${name}">${statusBadge(st)}</span></div>`;
+  }).join("");
+}
+async function loadProfile() {
+  profileData = await j("/api/profile");
+  const p = profileData.profile || {};
+  document.getElementById("pf-name").value = p.display_name || "";
+  document.getElementById("pf-nick").value = p.nickname || "";
+  document.getElementById("avatar-btn").textContent = initialsOf(p.display_name, p.nickname);
+  document.getElementById("pf-symbols").value = (profileData.trading.symbols || []).join(", ");
+  document.getElementById("pf-capital").value = profileData.trading.starting_capital;
+  document.getElementById("pf-mode").value = profileData.live.mode === "LIVE" ? "live" : "broker-paper";
+  document.getElementById("pf-live-toggle").checked = !!profileData.live.live_toggle;
+  if (profileData.live.broker) document.getElementById("pf-broker").value = profileData.live.broker;
+  const L = profileData.live.limits;
+  document.getElementById("pf-limits").innerHTML =
+    `Hard limits (read-only): ${L.max_risk_per_trade_pct}% risk/trade · ${L.max_position_pct}% max position · ${L.max_daily_loss_pct}% daily-loss halt · ${L.max_drawdown_pct}% drawdown halt · max order $${L.max_order_value_usd.toLocaleString()} / ₹${L.max_order_value_inr.toLocaleString()} · first ${L.approval_first_n} live trades need approval`;
+  document.getElementById("pf-broker-msg").textContent = profileData.live.connected
+    ? "✅ Connected: " + profileData.live.detail : "Not connected — " + profileData.live.detail;
+  renderAiKeys();
+  renderPanelBrokerFields();
+}
+async function saveProfile() {
+  const r = await j("/api/profile", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({display_name: document.getElementById("pf-name").value, nickname: document.getElementById("pf-nick").value})});
+  document.getElementById("avatar-btn").textContent = initialsOf(r.profile.display_name, r.profile.nickname);
+  document.getElementById("pf-msg").textContent = "Saved.";
+}
+async function saveAiKeys() {
+  const keys = {};
+  for (const [name] of AI_KEY_DEFS) {
+    const v = document.getElementById("ai-" + name).value.trim();
+    if (v) keys[name] = v;
+  }
+  if (!Object.keys(keys).length) { document.getElementById("pf-ai-msg").textContent = "Nothing new to save."; return; }
+  profileData = await j("/api/profile/keys", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({keys})});
+  document.getElementById("pf-ai-msg").textContent = "Saved: " + (profileData.saved || []).join(", ");
+  renderAiKeys();
+  await refresh();
+}
+async function testKey(name) {
+  const provider = name.replace("_API_KEY", "").toLowerCase();
+  const el = document.getElementById("ai-status-" + name);
+  el.innerHTML = '<span class="status-none">Testing…</span>';
+  const r = await j("/api/profile/keys/test", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({provider})});
+  el.innerHTML = r.ok ? '<span class="status-ok">✓ Valid — key works</span>' : `<span class="status-bad">✗ ${r.detail}</span>`;
+}
+async function saveBrokerKeys() {
+  const broker = document.getElementById("pf-broker").value;
+  const keys = {};
+  for (const [name] of BROKER_KEY_DEFS[broker]) {
+    const v = document.getElementById("bk-" + name).value.trim();
+    if (v) keys[name] = v;
+  }
+  profileData = await j("/api/profile/keys", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({keys})});
+  const rec = profileData.reconnected && profileData.reconnected[broker];
+  document.getElementById("pf-broker-msg").textContent = rec
+    ? (rec.connected ? "✅ " + rec.detail : "❌ " + rec.detail)
+    : "Saved. " + (profileData.live.detail || "");
+  renderPanelBrokerFields();
+  await refresh();
+}
+async function saveTrading() {
+  const symbols = document.getElementById("pf-symbols").value.split(",").map(s => s.trim()).filter(Boolean);
+  const capital = parseFloat(document.getElementById("pf-capital").value);
+  const r = await j("/api/profile/trading", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({symbols, starting_capital: isNaN(capital) ? null : capital})});
+  document.getElementById("pf-trade-msg").textContent = (r.ok_symbols === false || r.ok_capital === false)
+    ? "Check symbols / capital — nothing saved." : "Saved. " + (r.note || "");
+}
+async function setPanelMode() {
+  const r = await j("/api/live/mode", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({mode: document.getElementById("pf-mode").value})});
+  document.getElementById("pf-mode-msg").textContent = r.detail;
+  await refresh();
+}
+async function setPanelToggle() {
+  const r = await j("/api/live/toggle", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({enabled: document.getElementById("pf-live-toggle").checked})});
+  document.getElementById("pf-mode-msg").textContent = r.detail;
+  await refresh();
+}
+async function panelKill() {
+  if (!confirm("Stop ALL live trading immediately and cancel open orders?")) return;
+  const r = await j("/api/live/kill", {method: "POST"});
+  document.getElementById("pf-danger-msg").textContent = r.detail;
+  await loadProfile(); await refresh();
+}
+async function panelResume() {
+  const r = await j("/api/live/resume", {method: "POST"});
+  document.getElementById("pf-danger-msg").textContent = r.detail;
+  await loadProfile(); await refresh();
+}
+async function panelDisconnect() {
+  await j("/api/profile/disconnect", {method: "POST"});
+  document.getElementById("pf-danger-msg").textContent = "Broker disconnected.";
+  await loadProfile(); await refresh();
+}
+async function clearKey(name) {
+  if (!confirm("Remove the saved key " + name + "?")) return;
+  profileData = await j("/api/profile/keys/clear", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({names: [name]})});
+  renderAiKeys(); renderPanelBrokerFields();
+  await refresh();
+}
+async function clearAllKeys() {
+  if (!confirm("Remove ALL saved API keys (AI + broker)? This cannot be undone.")) return;
+  const names = [...AI_KEY_DEFS.map(([n]) => n), ...Object.values(BROKER_KEY_DEFS).flat().map(([n]) => n)];
+  profileData = await j("/api/profile/keys/clear", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({names})});
+  document.getElementById("pf-danger-msg").textContent = "Removed: " + (profileData.removed || []).join(", ");
+  renderAiKeys(); renderPanelBrokerFields();
+  await refresh();
+}
+loadProfile();
+if (new URLSearchParams(location.search).get("settings") === "open") openSettings();
 refresh(); setInterval(refresh, 15000);
 </script>
 </body>
