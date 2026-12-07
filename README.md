@@ -94,6 +94,58 @@ are never hardcoded, never stored in the repo, and never written to logs.
 - If no key is set for an agent, it falls back to the local rule-based engine and the UI/log say so — the system works with **zero keys**.
 - The LLM is used for real reasoning where it helps (news sentiment + why a headline matters, the Analyst's trade reasoning). The Risk Agent's hard limits (position size, stop-loss, max drawdown) stay as code rules and are **never** delegated to the LLM.
 
+## How the LLM decides
+
+The same engine drives **both paper and live** decisions — only the
+execution path differs afterwards (paper engine vs real broker). Every
+cycle, for every symbol, the Coordinator builds one decision packet and
+hands it to the LLM (Gemini, Claude or OpenAI — whichever key you added
+for the Analyst Agent):
+
+**What is fed in** — news headlines + sentiment scores, indicators
+(RSI, MACD, 50-day trend, volume ratio), current price + its source and
+freshness (live / delayed / simulated), open positions, cash, equity,
+and risk state (daily P&L, drawdown, exposure, vetoes so far).
+
+**The JSON contract** — the LLM must reply with strict JSON only:
+
+```json
+{"decision": "BUY"|"SELL"|"HOLD", "confidence": 0.0-1.0,
+ "reasoning": "2-3 sentences, plain English",
+ "suggested_size_pct": 0.0-10.0,
+ "risk_notes": "what could go wrong",
+ "key_factors": ["factor 1", "factor 2"]}
+```
+
+**Guardrails — the LLM never trades unchecked:**
+- Symbol must be in your whitelist, else the decision is rejected.
+- Confidence below the threshold (default 0.55, slider 0.5–0.9 in the
+  settings panel) is downgraded to HOLD.
+- A decision that flatly contradicts the indicators — BUY while RSI > 80
+  overbought, SELL while RSI < 20 oversold, or against strongly negative /
+  positive news — is downgraded to HOLD and the disagreement is logged.
+- The suggested size is clamped to the Risk Agent caps (paper 10% / live
+  5% of equity). The LLM's size is advisory; final sizing is arithmetic.
+- Any LLM error, timeout (>15 s), empty or malformed reply falls back to
+  the rule-based analyst, and the fallback is logged.
+- The Risk Agent still vets every approved signal afterwards, and in live
+  mode the approval queue (first 10 trades), hard limits and kill switch
+  all still apply. The LLM never bypasses risk.
+
+**Speed** — news + market fetches run in parallel, the LLM call has a
+15 s timeout, identical packets are cached for 60 s, and every cycle logs
+its latency (shown on the Decision cycles card). Target: a full cycle
+under 10 s when data is fresh. The dashboard settings panel has the
+decision controls: "LLM decides" vs "Rules only" toggle, the confidence
+threshold slider, and the last LLM decision with its reasoning, confidence
+and latency.
+
+**Honest statement:** the LLM can still be wrong — it can misread news,
+hallucinate a reason, or be confidently wrong about a trend. That is why
+the guardrails and the Risk Agent exist as the backstop, and why the
+backtested strategy lost money on all 5 symbols over 6 months. Test in
+paper mode first; do not trust any single LLM decision with real money.
+
 ## Live data keys (all optional, env vars only)
 
 | Feed | Env vars | Notes |
@@ -131,7 +183,7 @@ All keys go to the local `.env` file only — never to git, never to logs, never
 
 ## Verified results (this sandbox, 2026-12-07)
 
-- **82 pytest tests, all passing** (providers, sentiment, indicators, risk vetoes, paper fills, bus flow, data-source labels, backtest maths, API, + 8 packaging tests: .env loading, frozen config path, server smoke test, spec + workflow checks, + 25 live-trading tests: mocked Alpaca/Kite adapters, live opt-in gating, kill switch, daily-loss/drawdown halts, approval queue, key redaction, + 11 profile/settings tests: key save/mask/clear round-trip, unknown-key rejection, live-mode gating, key-test endpoint)
+- **102 pytest tests, all passing** (providers, sentiment, indicators, risk vetoes, paper fills, bus flow, data-source labels, backtest maths, API, + 8 packaging tests: .env loading, frozen config path, server smoke test, spec + workflow checks, + 25 live-trading tests: mocked Alpaca/Kite adapters, live opt-in gating, kill switch, daily-loss/drawdown halts, approval queue, key redaction, + 11 profile/settings tests: key save/mask/clear round-trip, unknown-key rejection, live-mode gating, key-test endpoint, + 20 LLM-decision tests: packet contents, JSON parsing incl. fenced/malformed, whitelist rejection, confidence threshold, indicator-disagreement downgrade, fallback on timeout/error, size clamping, cache, latency logging, both modes using the same engine, config round-trip)
 - **One-click executable verified:** Linux binary `dist/AgenticAITrader`, 63.8 MB, starts in ~3 s, `/api/health` answers, dashboard loads, and a `.env` file next to it is picked up (News Agent switched to Gemini on a test key). The Windows `.exe` is built by GitHub Actions on release — it cannot be built on Linux.
 - **Data source that actually ran: yfinance (real, delayed ~15 min)** — no live keys were configured, so the app correctly labelled every quote `DELAYED ~15 min (yfinance)`. Real prices seen: AAPL $345.87, MSFT $450.00, NVDA $138.81, TSLA $410.65, AMZN $254.52.
 - **Backtests (real 6-month history, 127 bars each):**

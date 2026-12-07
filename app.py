@@ -63,6 +63,9 @@ def status():
         "fills": len(coordinator.engine.fills),
         "vetoes": len(coordinator.risk.vetoes),
         "equity_curve": [round(v, 2) for v in coordinator.engine.equity_curve],
+        "cycle_latency_ms": coordinator.last_cycle_latency_ms,
+        "llm_latency_ms": coordinator.last_cycle_llm_latency_ms,
+        "last_llm_decision": coordinator.decision_engine.last_decision,
     }
 
 
@@ -133,6 +136,9 @@ def set_provider(agent: str, provider: str):
         elif agent == "analyst":
             coordinator.analyst.provider = new_provider
             coordinator.analyst.engine = new_provider.name
+            # The decision engine uses the analyst's provider — keep it in sync.
+            coordinator.decision_engine.set_provider(new_provider)
+            coordinator.decision_engine.requested_provider = provider
     return {"ok": ok, "providers": settings.providers}
 
 
@@ -147,6 +153,39 @@ def set_data_sources(body: DataSourcesBody):
 @app.post("/api/run-cycle")
 def run_cycle():
     return coordinator.run_cycle(scan_news=True)
+
+
+# ---------------------------------------------------------------------------
+# LLM Decision Engine — who decides (LLM vs rules) and how confident the
+# LLM must be. The engine feeds the full packet to the LLM and guards the
+# answer; the Risk Agent still vets every signal afterwards.
+# ---------------------------------------------------------------------------
+class DecisionSettingsBody(BaseModel):
+    mode: str | None = None
+    confidence_threshold: float | None = None
+
+
+@app.get("/api/decision")
+def get_decision():
+    out = coordinator.decision_engine.status()
+    out["cycle_latency_ms"] = coordinator.last_cycle_latency_ms
+    return out
+
+
+@app.post("/api/decision/settings")
+def set_decision_settings(body: DecisionSettingsBody):
+    result = settings.set_decision(mode=body.mode,
+                                   confidence_threshold=body.confidence_threshold)
+    if result["ok"]:
+        engine = coordinator.decision_engine
+        if body.mode is not None:
+            engine.set_mode(body.mode)
+        if body.confidence_threshold is not None:
+            engine.set_confidence_threshold(body.confidence_threshold)
+    out = coordinator.decision_engine.status()
+    out["ok"] = result["ok"]
+    out["decision"] = result["decision"]
+    return out
 
 
 # ---------------------------------------------------------------------------
