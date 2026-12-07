@@ -49,6 +49,12 @@ DEFAULTS = {
     "max_daily_loss_pct": 5.0,
     "max_drawdown_pct": 15.0,
     "max_exposure_pct": 60.0,
+    # Decision engine — who decides: the LLM or the rules. The LLM reads
+    # the full packet (news + indicators + positions + risk state) and
+    # returns strict JSON; the Risk Agent still vets everything after.
+    # mode "llm" needs a real key for the analyst's provider, else the
+    # rules decide and the dashboard says so. See llm_decision.py.
+    "decision": {"mode": "llm", "confidence_threshold": 0.55},
     # Live (real-money) trading — OFF by default. Broker choice + mode
     # only; keys live in .env, never here. See live/safety.py.
     "live": {"broker": None, "mode": "broker-paper", "live_enabled": False},
@@ -73,7 +79,7 @@ class Settings:
             try:
                 with open(self.path) as f:
                     saved = json.load(f)
-                for key in ("providers", "data_sources", "live", "profile"):
+                for key in ("providers", "data_sources", "live", "profile", "decision"):
                     if isinstance(saved.get(key), dict):
                         self.data[key].update(saved[key])
                 for key in ("symbols", "starting_capital", "max_risk_per_trade_pct",
@@ -132,6 +138,25 @@ class Settings:
         self.data["starting_capital"] = value
         self.save()
         return True
+
+    def set_decision(self, mode: str | None = None,
+                     confidence_threshold: float | None = None) -> dict:
+        """Set the decision engine: "llm" (LLM decides, rules are the
+        fallback) or "rules" (rules only, no LLM call). Threshold 0.5–0.9."""
+        if mode is not None:
+            if mode not in ("llm", "rules"):
+                return {"ok": False, "decision": self.data["decision"]}
+            self.data["decision"]["mode"] = mode
+        if confidence_threshold is not None:
+            try:
+                value = float(confidence_threshold)
+            except (TypeError, ValueError):
+                return {"ok": False, "decision": self.data["decision"]}
+            if not 0.5 <= value <= 0.9:
+                return {"ok": False, "decision": self.data["decision"]}
+            self.data["decision"]["confidence_threshold"] = value
+        self.save()
+        return {"ok": True, "decision": self.data["decision"]}
 
     def set_provider(self, agent: str, provider: str) -> bool:
         if agent not in self.data["providers"]:
