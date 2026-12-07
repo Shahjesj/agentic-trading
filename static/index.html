@@ -72,7 +72,7 @@
 <div class="grid">
   <div class="card"><h2>Portfolio value</h2><div class="big" id="equity">—</div><div id="pnl"></div></div>
   <div class="card"><h2>Cash (paper)</h2><div class="big" id="cash">—</div><div id="fills"></div></div>
-  <div class="card"><h2>Decision cycles</h2><div class="big" id="cycles">—</div><div id="vetoes"></div></div>
+  <div class="card"><h2>Decision cycles</h2><div class="big" id="cycles">—</div><div id="vetoes"></div><div id="cycle-latency" style="font-size:13px"></div><div id="llm-decision" style="font-size:13px"></div></div>
   <div class="card"><h2>Data source</h2><div id="datasource" style="font-size:14px">—</div></div>
 </div>
 
@@ -157,6 +157,14 @@
   <button onclick="saveTrading()">Save trading settings</button>
   <span id="pf-trade-msg" style="font-size:12px;color:#8b949e"></span>
 
+  <h3>🧠 Decision engine</h3>
+  <p style="color:#8b949e;font-size:13px;margin:4px 0 0">The LLM reads the full packet — news + sentiment, indicators, price + source, positions, cash and risk state — and decides BUY / SELL / HOLD. The rules are the fallback, and the Risk Agent still vets every signal.</p>
+  <div class="row"><label>Who decides</label><select id="pf-dec-mode"><option value="llm">LLM decides (rules are the fallback)</option><option value="rules">Rules only (no LLM call)</option></select></div>
+  <div class="row"><label>Confidence threshold</label><div class="field"><input type="range" id="pf-dec-threshold" min="0.5" max="0.9" step="0.05" value="0.55" oninput="document.getElementById('pf-dec-threshold-val').textContent=this.value"> <span id="pf-dec-threshold-val">0.55</span></div></div>
+  <div class="row"><button onclick="saveDecisionSettings()">Save decision settings</button></div>
+  <div id="pf-dec-msg" style="font-size:12px;color:#8b949e"></div>
+  <div id="pf-dec-last" style="font-size:13px"></div>
+
   <h3>⛔ Danger zone</h3>
   <div class="danger-zone">
     <div class="row"><button class="danger" onclick="panelKill()">🛑 KILL SWITCH — stop all live trading</button><button class="secondary" onclick="panelResume()">Resume</button></div>
@@ -187,6 +195,11 @@ async function refresh() {
   document.getElementById("fills").textContent = s.fills + " paper fills";
   document.getElementById("cycles").textContent = s.cycles;
   document.getElementById("vetoes").innerHTML = `<span class="amber">${s.vetoes} risk vetoes</span>`;
+  document.getElementById("cycle-latency").textContent = s.cycle_latency_ms != null ? `Last cycle: ${s.cycle_latency_ms} ms` : "";
+  const ld = s.last_llm_decision;
+  document.getElementById("llm-decision").innerHTML = ld
+    ? `🧠 ${ld.symbol}: <b>${ld.decision}</b> (conf ${ld.confidence}, via ${ld.source}, ${ld.latency_ms} ms)<br><span style="color:#8b949e">${ld.reasoning || ""}</span>`
+    : "No LLM decision yet — run a cycle.";
   drawChart(s.equity_curve);
   const q = await j("/api/quotes");
   const rows = Object.entries(q).map(([sym, v]) => {
@@ -386,6 +399,20 @@ async function loadProfile() {
     ? "✅ Connected: " + profileData.live.detail : "Not connected — " + profileData.live.detail;
   renderAiKeys();
   renderPanelBrokerFields();
+  const dec = await j("/api/decision");
+  document.getElementById("pf-dec-mode").value = dec.mode;
+  document.getElementById("pf-dec-threshold").value = dec.confidence_threshold;
+  document.getElementById("pf-dec-threshold-val").textContent = dec.confidence_threshold;
+  document.getElementById("pf-dec-last").innerHTML = dec.last_decision
+    ? `Last decision: <b>${dec.last_decision.symbol} ${dec.last_decision.decision}</b> (conf ${dec.last_decision.confidence}, via ${dec.last_decision.source}, ${dec.last_decision.latency_ms} ms, provider ${dec.last_decision.provider})<br><span style="color:#8b949e">${dec.last_decision.reasoning || ""}</span>`
+    : "No LLM decision yet.";
+}
+async function saveDecisionSettings() {
+  const r = await j("/api/decision/settings", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({mode: document.getElementById("pf-dec-mode").value, confidence_threshold: parseFloat(document.getElementById("pf-dec-threshold").value)})});
+  document.getElementById("pf-dec-msg").textContent = r.ok
+    ? `Saved — mode ${r.decision.mode}, threshold ${r.decision.confidence_threshold}${r.enabled ? "" : " (LLM not active: " + r.provider_actual + " has no key — rules decide)"}`
+    : "Could not save — check the values.";
+  await loadProfile(); await refresh();
 }
 async function saveProfile() {
   const r = await j("/api/profile", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({display_name: document.getElementById("pf-name").value, nickname: document.getElementById("pf-nick").value})});
