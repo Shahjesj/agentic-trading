@@ -24,7 +24,10 @@ from agentic_ai_trader.bus import MessageBus
 from agentic_ai_trader.config import Settings
 from agentic_ai_trader.coordinator import Coordinator
 from agentic_ai_trader.live import LiveManager
-from agentic_ai_trader.live.keys import BROKER_KEY_FIELDS, keys_configured, save_keys
+from agentic_ai_trader.live.keys import (
+    AI_KEY_FIELDS, ALL_KEY_NAMES, BROKER_KEY_FIELDS, key_statuses,
+    keys_configured, remove_keys, save_keys,
+)
 from agentic_ai_trader.market import live_feed_status
 from agentic_ai_trader.providers import get_provider, provider_status
 
@@ -144,6 +147,139 @@ def set_data_sources(body: DataSourcesBody):
 @app.post("/api/run-cycle")
 def run_cycle():
     return coordinator.run_cycle(scan_news=True)
+
+
+# ---------------------------------------------------------------------------
+# Profile + settings panel — one place for the profile icon, API keys and
+# trading settings. Keys go to the local .env file only; the API never
+# returns a full key value, only configured/masked status.
+# ---------------------------------------------------------------------------
+class ProfileBody(BaseModel):
+    display_name: str = ""
+    nickname: str = ""
+
+
+class ProfileKeysBody(BaseModel):
+    keys: dict = {}
+
+
+class ProfileTestBody(BaseModel):
+    provider: str
+
+
+class ProfileClearBody(BaseModel):
+    names: list = []
+
+
+class ProfileTradingBody(BaseModel):
+    symbols: list | None = None
+    starting_capital: float | None = None
+
+
+def _profile_payload() -> dict:
+    live = live_manager.status()
+    return {
+        "profile": settings.profile,
+        "ai_keys": key_statuses(AI_KEY_FIELDS),
+        "broker_keys": {
+            broker: key_statuses(fields)
+            for broker, fields in BROKER_KEY_FIELDS.items()
+        },
+        "trading": {
+            "symbols": settings.symbols,
+            "starting_capital": settings.data["starting_capital"],
+        },
+        "live": {
+            "mode": live["mode"], "broker": live["broker"],
+            "connected": live["connected"], "detail": live["detail"],
+            "live_env_opt_in": live["live_env_opt_in"],
+            "live_toggle": live["live_toggle"],
+            "kill_switch": live["kill_switch"],
+            "halted": live["halted"], "halt_reason": live["halt_reason"],
+            "limits": live["limits"],
+        },
+    }
+
+
+@app.get("/api/profile")
+def get_profile():
+    return _profile_payload()
+
+
+@app.post("/api/profile")
+def save_profile(body: ProfileBody):
+    return {"profile": settings.set_profile(body.display_name, body.nickname)}
+
+
+@app.post("/api/profile/keys")
+def save_profile_keys(body: ProfileKeysBody):
+    """Save keys to .env, then immediately re-check connections so the
+    panel shows the new status without a restart."""
+    updates = {name: value for name, value in (body.keys or {}).items()
+               if name in ALL_KEY_NAMES and value}
+    if updates:
+        save_keys(updates)
+    reconnected = {}
+    for broker in BROKER_KEY_FIELDS:
+        fields = keys_configured(broker)
+        if all(fields.values()) and any(n in updates for n, _ in BROKER_KEY_FIELDS[broker]):
+            # All of this broker's keys are now present — re-check it live.
+            reconnected[broker] = live_manager.connect(broker)
+    payload = _profile_payload()
+    payload["saved"] = sorted(updates)
+    payload["reconnected"] = reconnected
+    return payload
+
+
+@app.post("/api/profile/keys/test")
+def test_profile_key(body: ProfileTestBody):
+    """One tiny real call to check an AI provider key: ok / invalid."""
+    from agentic_ai_trader.providers import redact
+
+    provider = (body.provider or "").lower()
+    if provider not in ("gemini", "openai", "anthropic"):
+        return {"provider": provider, "ok": False, "detail": "unknown provider"}
+    if not os.environ.get(
+            {"gemini": "GEMINI_API_KEY", "openai": "OPENAI_API_KEY",
+             "anthropic": "ANTHROPIC_API_KEY"}[provider]):
+        return {"provider": provider, "ok": False, "detail": "No key set yet"}
+    try:
+        result = get_provider(provider).complete("Reply with the single word OK.")
+        ok = bool(result.text.strip())
+        return {"provider": provider, "ok": ok,
+                "detail": "Key works — provider answered" if ok else "Provider gave an empty reply"}
+    except Exception as exc:  # noqa: BLE001 — bad key, no network, etc.
+        return {"provider": provider, "ok": False,
+                "detail": redact(str(exc))[:160] or "Provider rejected the key"}
+
+
+@app.post("/api/profile/keys/clear")
+def clear_profile_keys(body: ProfileClearBody):
+    names = [n for n in (body.names or []) if n in ALL_KEY_NAMES]
+    removed = remove_keys(names)
+    if live_manager.broker and any(
+            n in names for n, _ in BROKER_KEY_FIELDS.get(live_manager.broker, [])):
+        live_manager.disconnect()
+    payload = _profile_payload()
+    payload["removed"] = removed
+    return payload
+
+
+@app.post("/api/profile/trading")
+def save_profile_trading(body: ProfileTradingBody):
+    ok_symbols = settings.set_symbols(body.symbols) if body.symbols is not None else None
+    ok_capital = (settings.set_starting_capital(body.starting_capital)
+                  if body.starting_capital is not None else None)
+    return {"ok_symbols": ok_symbols, "ok_capital": ok_capital,
+            "trading": {"symbols": settings.symbols,
+                        "starting_capital": settings.data["starting_capital"]},
+            "note": "Starting capital applies after a restart."}
+
+
+@app.post("/api/profile/disconnect")
+def disconnect_profile_broker():
+    live_manager.disconnect()
+    return {"connected": False, "detail": "Broker disconnected"}
 
 
 @app.post("/api/backtest")

@@ -108,6 +108,18 @@ Data-source priority per market is configurable in Settings (dashboard):
 US default `alpaca → finnhub → yfinance`; India default
 `zerodha → upstox → angelone → yfinance`. Simulated is always the last resort.
 
+## Profile & settings (avatar, top-right)
+
+Click the avatar circle in the dashboard header to open the settings panel:
+
+- **Profile** — display name + trading nickname (shown as the avatar initials)
+- **AI API keys** — Gemini, OpenAI, Anthropic: paste, save, and Test each key with one tiny real call (Valid / Invalid). Status shows `Set ••••last4`, never the full key.
+- **Broker keys** — Alpaca / Zerodha: paste, save, and the panel re-checks the connection immediately, no restart. Same data as the "Connect broker" card — one source of truth.
+- **Trading settings** — symbols, starting capital (applies after restart), broker mode, live toggle. Risk limits are shown read-only — they are hard-coded.
+- **Danger zone** — kill switch, disconnect broker, clear saved keys (per key, or all at once).
+
+All keys go to the local `.env` file only — never to git, never to logs, never returned by the API in full. You can also open the panel directly with `?settings=open`.
+
 ## Features
 
 - Live paper-trading sessions (run decision cycles from the dashboard)
@@ -119,7 +131,7 @@ US default `alpaca → finnhub → yfinance`; India default
 
 ## Verified results (this sandbox, 2026-12-07)
 
-- **71 pytest tests, all passing** (providers, sentiment, indicators, risk vetoes, paper fills, bus flow, data-source labels, backtest maths, API, + 8 packaging tests: .env loading, frozen config path, server smoke test, spec + workflow checks, + 25 live-trading tests: mocked Alpaca/Kite adapters, live opt-in gating, kill switch, daily-loss/drawdown halts, approval queue, key redaction)
+- **82 pytest tests, all passing** (providers, sentiment, indicators, risk vetoes, paper fills, bus flow, data-source labels, backtest maths, API, + 8 packaging tests: .env loading, frozen config path, server smoke test, spec + workflow checks, + 25 live-trading tests: mocked Alpaca/Kite adapters, live opt-in gating, kill switch, daily-loss/drawdown halts, approval queue, key redaction, + 11 profile/settings tests: key save/mask/clear round-trip, unknown-key rejection, live-mode gating, key-test endpoint)
 - **One-click executable verified:** Linux binary `dist/AgenticAITrader`, 63.8 MB, starts in ~3 s, `/api/health` answers, dashboard loads, and a `.env` file next to it is picked up (News Agent switched to Gemini on a test key). The Windows `.exe` is built by GitHub Actions on release — it cannot be built on Linux.
 - **Data source that actually ran: yfinance (real, delayed ~15 min)** — no live keys were configured, so the app correctly labelled every quote `DELAYED ~15 min (yfinance)`. Real prices seen: AAPL $345.87, MSFT $450.00, NVDA $138.81, TSLA $410.65, AMZN $254.52.
 - **Backtests (real 6-month history, 127 bars each):**
