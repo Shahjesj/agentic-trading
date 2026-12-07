@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+pandas
+numpy
+httpx
+yfinance
+feedparser
+pytest

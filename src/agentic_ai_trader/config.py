@@ -1,0 +1,103 @@
+"""Settings: which LLM provider each agent uses, and which market-data
+source each market uses. Provider NAMES only — API keys live in environment
+variables and are never stored here (see providers.py).
+
+Persisted to config.json (provider names + data-source choices only).
+"""
+from __future__ import annotations
+
+import json
+import os
+
+from .providers import ALL_PROVIDERS
+
+CONFIG_PATH = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+    "config.json",
+)
+
+DEFAULTS = {
+    "providers": {
+        "news": "gemini",
+        "analyst": "openai",
+        "risk": "local",
+        "trader": "local",
+    },
+    "data_sources": {
+        # ordered preference lists; first available feed wins
+        "US": ["alpaca", "finnhub", "yfinance"],
+        "IN": ["zerodha", "upstox", "angelone", "yfinance"],
+    },
+    "symbols": ["AAPL", "MSFT", "NVDA", "TSLA", "AMZN"],
+    "starting_capital": 100000.0,
+    "max_risk_per_trade_pct": 2.0,
+    "max_position_pct": 10.0,
+    "max_daily_loss_pct": 5.0,
+    "max_drawdown_pct": 15.0,
+    "max_exposure_pct": 60.0,
+}
+
+VALID_DATA_SOURCES = ["alpaca", "finnhub", "zerodha", "upstox", "angelone", "yfinance", "simulated"]
+
+
+class Settings:
+    def __init__(self, path: str | None = None):
+        self.path = path or CONFIG_PATH
+        self.data = json.loads(json.dumps(DEFAULTS))  # deep copy
+        # env overrides (names only, never keys)
+        for agent in ("news", "analyst", "risk", "trader"):
+            env_val = os.environ.get(f"AGENT_{agent.upper()}_PROVIDER")
+            if env_val and env_val.lower() in ALL_PROVIDERS:
+                self.data["providers"][agent] = env_val.lower()
+        self.load()
+
+    def load(self) -> None:
+        if os.path.exists(self.path):
+            try:
+                with open(self.path) as f:
+                    saved = json.load(f)
+                for key in ("providers", "data_sources"):
+                    if isinstance(saved.get(key), dict):
+                        self.data[key].update(saved[key])
+                for key in ("symbols", "starting_capital", "max_risk_per_trade_pct",
+                            "max_position_pct", "max_daily_loss_pct",
+                            "max_drawdown_pct", "max_exposure_pct"):
+                    if key in saved:
+                        self.data[key] = saved[key]
+            except (json.JSONDecodeError, OSError):
+                pass
+
+    def save(self) -> None:
+        with open(self.path, "w") as f:
+            json.dump(self.data, f, indent=2)
+
+    @property
+    def providers(self) -> dict:
+        return self.data["providers"]
+
+    @property
+    def data_sources(self) -> dict:
+        return self.data["data_sources"]
+
+    @property
+    def symbols(self) -> list:
+        return self.data["symbols"]
+
+    def set_provider(self, agent: str, provider: str) -> bool:
+        if agent not in self.data["providers"]:
+            return False
+        if provider.lower() not in ALL_PROVIDERS:
+            return False
+        self.data["providers"][agent] = provider.lower()
+        self.save()
+        return True
+
+    def set_data_sources(self, market: str, sources: list) -> bool:
+        if market not in ("US", "IN"):
+            return False
+        clean = [s for s in sources if s in VALID_DATA_SOURCES]
+        if not clean:
+            return False
+        self.data["data_sources"][market] = clean
+        self.save()
+        return True

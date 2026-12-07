@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentic AI Trader — Paper Trading Only</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; background: #0d1117; color: #e6edf3; }
+  .banner { background: #b45309; color: #fff; text-align: center; padding: 10px; font-weight: 700; letter-spacing: .5px; }
+  .banner small { font-weight: 400; opacity: .9; }
+  header { padding: 18px 24px 0; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+  h1 { margin: 0; font-size: 22px; }
+  header p { margin: 4px 0 0; color: #8b949e; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 16px 24px; }
+  .card { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 14px 16px; }
+  .card h2 { margin: 0 0 8px; font-size: 14px; color: #8b949e; text-transform: uppercase; letter-spacing: .5px; }
+  .big { font-size: 26px; font-weight: 700; }
+  .green { color: #3fb950; } .red { color: #f85149; } .amber { color: #d29922; }
+  .main { display: grid; grid-template-columns: 1.6fr 1fr; gap: 12px; padding: 0 24px 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid #21262d; }
+  th { color: #8b949e; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+  .live { background: #1a7f37; color: #fff; }
+  .delayed { background: #9e6a03; color: #fff; }
+  .sim { background: #6e40c9; color: #fff; }
+  .local { background: #30363d; color: #e6edf3; }
+  button { background: #238636; color: #fff; border: 0; border-radius: 8px; padding: 9px 16px; font-size: 14px; cursor: pointer; margin-right: 8px; }
+  button.secondary { background: #21262d; border: 1px solid #30363d; }
+  select { background: #0d1117; color: #e6edf3; border: 1px solid #30363d; border-radius: 6px; padding: 6px; }
+  #feed { max-height: 420px; overflow-y: auto; font-size: 13px; }
+  #feed div { padding: 6px 0; border-bottom: 1px solid #21262d; }
+  #feed .t { color: #8b949e; font-size: 11px; }
+  canvas { width: 100%; height: 180px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
+  .row label { width: 130px; color: #8b949e; font-size: 13px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr 1fr; } .main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="banner">⚠️ PAPER TRADING ONLY — simulated money · no real orders · no broker connected <small>· prices may be live, delayed, or simulated — see the badge on each symbol</small></div>
+<header>
+  <div><h1>🤖 Agentic AI Trader</h1><p>Five agents talking on a message bus: News → Analyst → Risk → Trader, run by the Coordinator.</p></div>
+  <div><button onclick="runCycle()">▶ Run one decision cycle</button><button class="secondary" onclick="refresh()">↻ Refresh</button></div>
+</header>
+
+<div class="grid">
+  <div class="card"><h2>Portfolio value</h2><div class="big" id="equity">—</div><div id="pnl"></div></div>
+  <div class="card"><h2>Cash (paper)</h2><div class="big" id="cash">—</div><div id="fills"></div></div>
+  <div class="card"><h2>Decision cycles</h2><div class="big" id="cycles">—</div><div id="vetoes"></div></div>
+  <div class="card"><h2>Data source</h2><div id="datasource" style="font-size:14px">—</div></div>
+</div>
+
+<div class="main">
+  <div>
+    <div class="card" style="margin-bottom:12px"><h2>Equity curve</h2><canvas id="chart" width="800" height="180"></canvas></div>
+    <div class="card" style="margin-bottom:12px"><h2>Quotes — per-symbol source, live/delayed, last tick</h2>
+      <table><thead><tr><th>Symbol</th><th>Price</th><th>Change</th><th>Source</th><th>Last tick</th><th>Latency</th></tr></thead><tbody id="quotes"></tbody></table>
+    </div>
+    <div class="card" style="margin-bottom:12px"><h2>Positions</h2>
+      <table><thead><tr><th>Symbol</th><th>Shares</th><th>Avg price</th><th>Current</th><th>Value</th><th>Stop / Target</th></tr></thead><tbody id="positions"></tbody></table>
+    </div>
+    <div class="card"><h2>Backtest (real historical prices)</h2>
+      <div class="row"><label>Symbol</label><select id="bt-symbol"><option>AAPL</option><option>MSFT</option><option>NVDA</option><option>TSLA</option><option>AMZN</option></select>
+      <button onclick="runBacktest()">Run backtest (6 months)</button></div>
+      <div id="backtest" style="font-size:14px">Not run yet.</div>
+    </div>
+  </div>
+  <div>
+    <div class="card" style="margin-bottom:12px"><h2>Agents &amp; providers</h2><div id="agents" style="font-size:13px"></div>
+      <h2 style="margin-top:14px">Settings — provider per agent</h2>
+      <div class="row"><label>News Agent</label><select id="prov-news"><option>gemini</option><option>openai</option><option>anthropic</option><option>local</option></select></div>
+      <div class="row"><label>Analyst Agent</label><select id="prov-analyst"><option>gemini</option><option>openai</option><option>anthropic</option><option>local</option></select></div>
+      <div class="row"><label>US data source</label><select id="ds-us" multiple size="3"><option value="alpaca">alpaca (live)</option><option value="finnhub">finnhub (live)</option><option value="yfinance" selected>yfinance (delayed)</option></select></div>
+      <div class="row"><label>India data source</label><select id="ds-in" multiple size="4"><option value="zerodha">zerodha (live)</option><option value="upstox">upstox (live)</option><option value="angelone">angel one (live)</option><option value="yfinance" selected>yfinance (delayed)</option></select></div>
+      <button onclick="saveSettings()">Save settings</button>
+      <div id="settings-msg" style="font-size:12px;color:#8b949e;margin-top:6px">Keys come from env vars only (GEMINI_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY, ALPACA_API_KEY, FINNHUB_API_KEY, KITE_API_KEY…). No key is ever stored here.</div>
+    </div>
+    <div class="card"><h2>Agent activity feed</h2><div id="feed"></div></div>
+  </div>
+</div>
+
+<script>
+async function j(u, o) { const r = await fetch(u, o); return r.json(); }
+function money(n) { return "$" + Number(n).toLocaleString(undefined, {maximumFractionDigits: 2}); }
+function drawChart(curve) {
+  const c = document.getElementById("chart"), ctx = c.getContext("2d");
+  ctx.clearRect(0, 0, c.width, c.height);
+  if (!curve || curve.length < 2) { ctx.fillStyle = "#8b949e"; ctx.font = "14px sans-serif"; ctx.fillText("Run a cycle to build the equity curve.", 10, 30); return; }
+  const min = Math.min(...curve), max = Math.max(...curve), pad = (max - min) || 1;
+  ctx.strokeStyle = "#3fb950"; ctx.lineWidth = 2; ctx.beginPath();
+  curve.forEach((v, i) => { const x = 10 + i / (curve.length - 1) * (c.width - 20); const y = c.height - 10 - (v - min) / pad * (c.height - 20); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+  ctx.stroke();
+}
+async function refresh() {
+  const s = await j("/api/status");
+  document.getElementById("equity").textContent = money(s.equity);
+  const pnl = s.equity - s.starting_capital;
+  document.getElementById("pnl").innerHTML = `<span class="${pnl >= 0 ? "green" : "red"}">${pnl >= 0 ? "+" : ""}${money(pnl)} (${(pnl / s.starting_capital * 100).toFixed(2)}%)</span> · realised ${money(s.realised_pnl)}`;
+  document.getElementById("cash").textContent = money(s.cash);
+  document.getElementById("fills").textContent = s.fills + " paper fills";
+  document.getElementById("cycles").textContent = s.cycles;
+  document.getElementById("vetoes").innerHTML = `<span class="amber">${s.vetoes} risk vetoes</span>`;
+  drawChart(s.equity_curve);
+  const q = await j("/api/quotes");
+  const rows = Object.entries(q).map(([sym, v]) => {
+    const cls = v.live ? "live" : (v.source === "simulated" ? "sim" : "delayed");
+    return `<tr><td><b>${sym}</b></td><td>${money(v.price)}</td><td class="${(v.change_pct || 0) >= 0 ? "green" : "red"}">${v.change_pct == null ? "—" : v.change_pct.toFixed(2) + "%"}</td><td><span class="badge ${cls}">${v.label}</span></td><td>${new Date(v.timestamp).toLocaleTimeString()}</td><td>${v.latency_ms} ms</td></tr>`;
+  }).join("");
+  document.getElementById("quotes").innerHTML = rows || '<tr><td colspan="6">No quotes yet — run a cycle.</td></tr>';
+  document.getElementById("datasource").innerHTML = Object.entries(q).map(([sym, v]) => `${sym}: <span class="badge ${v.live ? "live" : (v.source === "simulated" ? "sim" : "delayed")}">${v.label}</span>`).join("<br>") || "No quotes yet.";
+  const pos = await j("/api/positions");
+  document.getElementById("positions").innerHTML = pos.map(p => `<tr><td><b>${p.symbol}</b></td><td>${p.shares}</td><td>${money(p.avg_price)}</td><td>${money(p.current_price)}</td><td>${money(p.value)}</td><td>${money(p.stop_loss)} / ${money(p.take_profit)}</td></tr>`).join("") || '<tr><td colspan="6">No open positions.</td></tr>';
+  const a = await j("/api/agents");
+  document.getElementById("agents").innerHTML =
+    `News Agent → <b>${a.news.provider_actual}</b> (requested ${a.news.provider_requested})<br>` +
+    `Analyst Agent → <b>${a.analyst.provider_actual}</b> (requested ${a.analyst.provider_requested})<br>` +
+    `Risk Agent → <b>${a.risk.provider_actual}</b><br>` +
+    `Trader → <b>${a.trader.provider_actual}</b><br>` +
+    `LLM keys set: ${Object.entries(a.llm_keys_configured).filter(([k, v]) => v).map(([k]) => k).join(", ") || "none — local fallback"}<br>` +
+    `Live feeds with keys: ${Object.entries(a.live_feeds_configured).filter(([k, v]) => v).map(([k]) => k).join(", ") || "none — yfinance delayed"}`;
+  const act = await j("/api/activity?n=60");
+  document.getElementById("feed").innerHTML = act.slice().reverse().map(e =>
+    `<div><span class="t">${new Date(e.timestamp).toLocaleTimeString()} · ${e.sender}</span><br>${(e.payload.message || e.type)}</div>`).join("") || "No activity yet.";
+}
+async function runCycle() { await j("/api/run-cycle", {method: "POST"}); await refresh(); }
+async function runBacktest() {
+  const sym = document.getElementById("bt-symbol").value;
+  document.getElementById("backtest").textContent = "Running backtest on real history…";
+  const r = await j(`/api/backtest?symbol=${sym}&period=6mo`, {method: "POST"});
+  document.getElementById("backtest").innerHTML =
+    `<b>${r.symbol}</b> · ${r.data_source} · ${r.bars} bars<br>` +
+    `Return <b class="${r.total_return_pct >= 0 ? "green" : "red"}">${r.total_return_pct}%</b> · ${money(r.starting_capital)} → ${money(r.final_equity)}<br>` +
+    `Trades ${r.trades} · win rate ${r.win_rate_pct}% · max drawdown ${r.max_drawdown_pct}% · vetoes ${r.vetoes}`;
+}
+async function saveSettings() {
+  for (const agent of ["news", "analyst"]) {
+    const v = document.getElementById("prov-" + agent).value;
+    await j(`/api/settings/provider?agent=${agent}&provider=${v}`, {method: "POST"});
+  }
+  const sel = id => [...document.getElementById(id).selectedOptions].map(o => o.value);
+  await j("/api/settings/data-sources", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({market: "US", sources: sel("ds-us")})});
+  await j("/api/settings/data-sources", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({market: "IN", sources: sel("ds-in")})});
+  document.getElementById("settings-msg").textContent = "Saved. Provider changes apply immediately; no key is stored.";
+  await refresh();
+}
+refresh(); setInterval(refresh, 15000);
+</script>
+</body>
+</html>

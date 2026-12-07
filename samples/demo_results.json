@@ -1,0 +1,1643 @@
+{
+  "mode": "PAPER TRADING ONLY \u2014 simulated money, no real orders",
+  "backtests": {
+    "AAPL": {
+      "symbol": "AAPL",
+      "data_source": "yfinance (real historical)",
+      "bars": 127,
+      "starting_capital": 100000.0,
+      "final_equity": 99567.95,
+      "total_return_pct": -0.43,
+      "trades": 12,
+      "closed_trades": 1,
+      "win_rate_pct": 100.0,
+      "max_drawdown_pct": 4.4,
+      "realised_pnl": 965.23,
+      "vetoes": 12
+    },
+    "MSFT": {
+      "symbol": "MSFT",
+      "data_source": "yfinance (real historical)",
+      "bars": 127,
+      "starting_capital": 100000.0,
+      "final_equity": 97858.04,
+      "total_return_pct": -2.14,
+      "trades": 8,
+      "closed_trades": 2,
+      "win_rate_pct": 0.0,
+      "max_drawdown_pct": 3.49,
+      "realised_pnl": -2135.96,
+      "vetoes": 0
+    },
+    "NVDA": {
+      "symbol": "NVDA",
+      "data_source": "yfinance (real historical)",
+      "bars": 127,
+      "starting_capital": 100000.0,
+      "final_equity": 95782.06,
+      "total_return_pct": -4.22,
+      "trades": 12,
+      "closed_trades": 2,
+      "win_rate_pct": 0.0,
+      "max_drawdown_pct": 4.58,
+      "realised_pnl": -4207.94,
+      "vetoes": 4
+    },
+    "TSLA": {
+      "symbol": "TSLA",
+      "data_source": "yfinance (real historical)",
+      "bars": 127,
+      "starting_capital": 100000.0,
+      "final_equity": 94155.87,
+      "total_return_pct": -5.84,
+      "trades": 32,
+      "closed_trades": 7,
+      "win_rate_pct": 14.3,
+      "max_drawdown_pct": 7.57,
+      "realised_pnl": -5819.13,
+      "vetoes": 11
+    },
+    "AMZN": {
+      "symbol": "AMZN",
+      "data_source": "yfinance (real historical)",
+      "bars": 127,
+      "starting_capital": 100000.0,
+      "final_equity": 94998.19,
+      "total_return_pct": -5.0,
+      "trades": 20,
+      "closed_trades": 4,
+      "win_rate_pct": 0.0,
+      "max_drawdown_pct": 5.08,
+      "realised_pnl": -4985.81,
+      "vetoes": 5
+    }
+  },
+  "session": {
+    "cycles": 3,
+    "starting_capital": 100000.0,
+    "final_equity": 99981.88,
+    "fills": 3,
+    "vetoes": 0,
+    "open_positions": [
+      {
+        "symbol": "TSLA",
+        "shares": 72,
+        "avg_price": 410.85999999999996
+      }
+    ],
+    "quotes": [
+      {
+        "symbol": "AAPL",
+        "price": 345.8699951171875,
+        "source": "yfinance",
+        "live": false,
+        "label": "DELAYED ~15 min (yfinance)",
+        "timestamp": "2026-12-07T05:45:32.672579+00:00"
+      },
+      {
+        "symbol": "MSFT",
+        "price": 450.0,
+        "source": "yfinance",
+        "live": false,
+        "label": "DELAYED ~15 min (yfinance)",
+        "timestamp": "2026-12-07T05:45:32.767333+00:00"
+      },
+      {
+        "symbol": "NVDA",
+        "price": 138.80999755859375,
+        "source": "yfinance",
+        "live": false,
+        "label": "DELAYED ~15 min (yfinance)",
+        "timestamp": "2026-12-07T05:45:32.872269+00:00"
+      },
+      {
+        "symbol": "TSLA",
+        "price": 410.6499938964844,
+        "source": "yfinance",
+        "live": false,
+        "label": "DELAYED ~15 min (yfinance)",
+        "timestamp": "2026-12-07T05:45:32.964807+00:00"
+      },
+      {
+        "symbol": "AMZN",
+        "price": 254.52000427246094,
+        "source": "yfinance",
+        "live": false,
+        "label": "DELAYED ~15 min (yfinance)",
+        "timestamp": "2026-12-07T05:45:33.091132+00:00"
+      }
+    ]
+  },
+  "agent_activity": [
+    {
+      "type": "news_event",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:22.954017+00:00",
+      "payload": {
+        "symbol": "AAPL",
+        "headline": "Apple vs. ASML: Which Stock Is a Better Buy for 2027?",
+        "source": "Yahoo Finance RSS",
+        "sentiment": 1.0,
+        "engine": "local (keyword)"
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:22.954116+00:00",
+      "payload": {
+        "message": "\ud83d\udcf0 AAPL: sentiment +1.00 (local (keyword)) \u2014 Apple vs. ASML: Which Stock Is a Better Buy for 2027?",
+        "symbol": "AAPL",
+        "sentiment": 1.0
+      }
+    },
+    {
+      "type": "news_event",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:22.954169+00:00",
+      "payload": {
+        "symbol": "AAPL",
+        "headline": "Microsoft Trades at 18x and Apple at 33x. Bloomberg Intelligence Says \u201cthe Delta Is Just Too Wide\u201d",
+        "source": "Yahoo Finance RSS",
+        "sentiment": 0.0,
+        "engine": "local (keyword)"
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:22.954193+00:00",
+      "payload": {
+        "message": "\ud83d\udcf0 AAPL: sentiment +0.00 (local (keyword)) \u2014 Microsoft Trades at 18x and Apple at 33x. Bloomberg Intelligence Says \u201cthe Delta Is Just T",
+        "symbol": "AAPL",
+        "sentiment": 0.0
+      }
+    },
+    {
+      "type": "news_event",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:22.954219+00:00",
+      "payload": {
+        "symbol": "AAPL",
+        "headline": "Think Apple Had No Business Surpassing Nvidia in Market Cap? Consider This Nvidia-Heavy Vanguard ETF.",
+        "source": "Yahoo Finance RSS",
+        "sentiment": 0.0,
+        "engine": "local (keyword)"
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:22.954238+00:00",
+      "payload": {
+        "message": "\ud83d\udcf0 AAPL: sentiment +0.00 (local (keyword)) \u2014 Think Apple Had No Business Surpassing Nvidia in Market Cap? Consider This Nvidia-Heavy Va",
+        "symbol": "AAPL",
+        "sentiment": 0.0
+      }
+    },
+    {
+      "type": "news_event",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:22.954263+00:00",
+      "payload": {
+        "symbol": "AAPL",
+        "headline": "Apple (AAPL) Faces IPhone Duo Repair Part Shortages Six Weeks After Launch",
+        "source": "Yahoo Finance RSS",
+        "sentiment": 1.0,
+        "engine": "local (keyword)"
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:22.954278+00:00",
+      "payload": {
+        "message": "\ud83d\udcf0 AAPL: sentiment +1.00 (local (keyword)) \u2014 Apple (AAPL) Faces IPhone Duo Repair Part Shortages Six Weeks After Launch",
+        "symbol": "AAPL",
+        "sentiment": 1.0
+      }
+    },
+    {
+      "type": "news_event",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:22.954312+00:00",
+      "payload": {
+        "symbol": "AAPL",
+        "headline": "Apple\u2019s First Folding iPhone Is an \u201cInsane, Imperfect Device,\u201d Says NYT\u2019s Kevin Roose. That\u2019s Upside for Apple\u2019s 4% Growth Forecast",
+        "source": "Yahoo Finance RSS",
+        "sentiment": 1.0,
+        "engine": "local (keyword)"
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:22.954328+00:00",
+      "payload": {
+        "message": "\ud83d\udcf0 AAPL: sentiment +1.00 (local (keyword)) \u2014 Apple\u2019s First Folding iPhone Is an \u201cInsane, Imperfect Device,\u201d Says NYT\u2019s Kevin Roose. Tha",
+        "symbol": "AAPL",
+        "sentiment": 1.0
+      }
+    },
+    {
+      "type": "news_event",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:23.676368+00:00",
+      "payload": {
+        "symbol": "MSFT",
+        "headline": "Microsoft And 2 Top Undervalued Stocks To Watch",
+        "source": "Yahoo Finance RSS",
+        "sentiment": 0.0,
+        "engine": "local (keyword)"
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:23.676439+00:00",
+      "payload": {
+        "message": "\ud83d\udcf0 MSFT: sentiment +0.00 (local (keyword)) \u2014 Microsoft And 2 Top Undervalued Stocks To Watch",
+        "symbol": "MSFT",
+        "sentiment": 0.0
+      }
+    },
+    {
+      "type": "news_event",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:23.676474+00:00",
+      "payload": {
+        "symbol": "MSFT",
+        "headline": "The Microsoft Outage Just Gave Costco Stock a Major Boost. Here\u2019s Why COST Bulls Are Excited.",
+        "source": "Yahoo Finance RSS",
+        "sentiment": 0.0,
+        "engine": "local (keyword)"
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:23.676489+00:00",
+      "payload": {
+        "message": "\ud83d\udcf0 MSFT: sentiment +0.00 (local (keyword)) \u2014 The Microsoft Outage Just Gave Costco Stock a Major Boost. Here\u2019s Why COST Bulls Are Excit",
+        "symbol": "MSFT",
+        "sentiment": 0.0
+      }
+    },
+    {
+      "type": "news_event",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:23.676510+00:00",
+      "payload": {
+        "symbol": "MSFT",
+        "headline": "Billionaire Louis Bacon\u2019s Moore Capital Opened a $206 Million Meta Stake and Raised Its Microsoft Shares 710.9%",
+        "source": "Yahoo Finance RSS",
+        "sentiment": 0.0,
+        "engine": "local (keyword)"
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:23.676521+00:00",
+      "payload": {
+        "message": "\ud83d\udcf0 MSFT: sentiment +0.00 (local (keyword)) \u2014 Billionaire Louis Bacon\u2019s Moore Capital Opened a $206 Million Meta Stake and Raised Its Mi",
+        "symbol": "MSFT",
+        "sentiment": 0.0
+      }
+    },
+    {
+      "type": "news_event",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:23.676551+00:00",
+      "payload": {
+        "symbol": "MSFT",
+        "headline": "Satya Nadella Says Copilot Fusion Leads Coding Agents at \u201cUp to 67% Lower Cost per Task.\u201d A Warning for Anthropic\u2019s Claude Code",
+        "source": "Yahoo Finance RSS",
+        "sentiment": -1.0,
+        "engine": "local (keyword)"
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:23.676564+00:00",
+      "payload": {
+        "message": "\ud83d\udcf0 MSFT: sentiment -1.00 (local (keyword)) \u2014 Satya Nadella Says Copilot Fusion Leads Coding Agents at \u201cUp to 67% Lower Cost per Task.\u201d ",
+        "symbol": "MSFT",
+        "sentiment": -1.0
+      }
+    },
+    {
+      "type": "news_event",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:23.676583+00:00",
+      "payload": {
+        "symbol": "MSFT",
+        "headline": "Microsoft Trades at 18x and Apple at 33x. Bloomberg Intelligence Says \u201cthe Delta Is Just Too Wide\u201d",
+        "source": "Yahoo Finance RSS",
+        "sentiment": 0.0,
+        "engine": "local (keyword)"
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:23.676595+00:00",
+      "payload": {
+        "message": "\ud83d\udcf0 MSFT: sentiment +0.00 (local (keyword)) \u2014 Microsoft Trades at 18x and Apple at 33x. Bloomberg Intelligence Says \u201cthe Delta Is Just T",
+        "symbol": "MSFT",
+        "sentiment": 0.0
+      }
+    },
+    {
+      "type": "news_event",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:24.157288+00:00",
+      "payload": {
+        "symbol": "NVDA",
+        "headline": "3 AI Infrastructure Stocks Retail Investors May Watch as Nvidia China Pressure Grows",
+        "source": "Yahoo Finance RSS",
+        "sentiment": 0.0,
+        "engine": "local (keyword)"
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:24.157361+00:00",
+      "payload": {
+        "message": "\ud83d\udcf0 NVDA: sentiment +0.00 (local (keyword)) \u2014 3 AI Infrastructure Stocks Retail Investors May Watch as Nvidia China Pressure Grows",
+        "symbol": "NVDA",
+        "sentiment": 0.0
+      }
+    },
+    {
+      "type": "news_event",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:24.157396+00:00",
+      "payload": {
+        "symbol": "NVDA",
+        "headline": "NVDA Vs. AMD: Why This Analyst Sees Nvidia Maintaining Its AI Chip Dominance Over AMD",
+        "source": "Yahoo Finance RSS",
+        "sentiment": 0.0,
+        "engine": "local (keyword)"
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:24.157409+00:00",
+      "payload": {
+        "message": "\ud83d\udcf0 NVDA: sentiment +0.00 (local (keyword)) \u2014 NVDA Vs. AMD: Why This Analyst Sees Nvidia Maintaining Its AI Chip Dominance Over AMD",
+        "symbol": "NVDA",
+        "sentiment": 0.0
+      }
+    },
+    {
+      "type": "news_event",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:24.157425+00:00",
+      "payload": {
+        "symbol": "NVDA",
+        "headline": "Asian shares trade mixed as caution sets in over AI-related shares",
+        "source": "Yahoo Finance RSS",
+        "sentiment": 0.0,
+        "engine": "local (keyword)"
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:24.157436+00:00",
+      "payload": {
+        "message": "\ud83d\udcf0 NVDA: sentiment +0.00 (local (keyword)) \u2014 Asian shares trade mixed as caution sets in over AI-related shares",
+        "symbol": "NVDA",
+        "sentiment": 0.0
+      }
+    },
+    {
+      "type": "news_event",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:24.157456+00:00",
+      "payload": {
+        "symbol": "NVDA",
+        "headline": "Trump demands giant Fed rate cuts as Warsh faces another hike",
+        "source": "Yahoo Finance RSS",
+        "sentiment": -1.0,
+        "engine": "local (keyword)"
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:24.157469+00:00",
+      "payload": {
+        "message": "\ud83d\udcf0 NVDA: sentiment -1.00 (local (keyword)) \u2014 Trump demands giant Fed rate cuts as Warsh faces another hike",
+        "symbol": "NVDA",
+        "sentiment": -1.0
+      }
+    },
+    {
+      "type": "news_event",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:24.157485+00:00",
+      "payload": {
+        "symbol": "NVDA",
+        "headline": "Dow Jones Futures Fall As 23-Hour Stock Trading Begins; Nvidia In Focus",
+        "source": "Yahoo Finance RSS",
+        "sentiment": -1.0,
+        "engine": "local (keyword)"
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:24.157497+00:00",
+      "payload": {
+        "message": "\ud83d\udcf0 NVDA: sentiment -1.00 (local (keyword)) \u2014 Dow Jones Futures Fall As 23-Hour Stock Trading Begins; Nvidia In Focus",
+        "symbol": "NVDA",
+        "sentiment": -1.0
+      }
+    },
+    {
+      "type": "news_event",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:24.653383+00:00",
+      "payload": {
+        "symbol": "TSLA",
+        "headline": "Elon Musk Says Robots and Robotaxis Could Be 95% of Tesla's Revenue as the Cybertruck Winds Down",
+        "source": "Yahoo Finance RSS",
+        "sentiment": 0.0,
+        "engine": "local (keyword)"
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:24.653465+00:00",
+      "payload": {
+        "message": "\ud83d\udcf0 TSLA: sentiment +0.00 (local (keyword)) \u2014 Elon Musk Says Robots and Robotaxis Could Be 95% of Tesla's Revenue as the Cybertruck Wind",
+        "symbol": "TSLA",
+        "sentiment": 0.0
+      }
+    },
+    {
+      "type": "news_event",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:24.653512+00:00",
+      "payload": {
+        "symbol": "TSLA",
+        "headline": "Nasdaq, NYSE Shift To 23-Hour Trading In Wall Street\u2019s Biggest Overhaul Since 1985: SpaceX, Tesla Shares Rise, Nvidia Stock Slips",
+        "source": "Yahoo Finance RSS",
+        "sentiment": 0.0,
+        "engine": "local (keyword)"
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:24.653533+00:00",
+      "payload": {
+        "message": "\ud83d\udcf0 TSLA: sentiment +0.00 (local (keyword)) \u2014 Nasdaq, NYSE Shift To 23-Hour Trading In Wall Street\u2019s Biggest Overhaul Since 1985: SpaceX",
+        "symbol": "TSLA",
+        "sentiment": 0.0
+      }
+    },
+    {
+      "type": "news_event",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:24.653565+00:00",
+      "payload": {
+        "symbol": "TSLA",
+        "headline": "Cathie Wood Believes Bitcoin Could Resume Its Rally, But This Tesla Critic Warns Againts Buying The Dip",
+        "source": "Yahoo Finance RSS",
+        "sentiment": 1.0,
+        "engine": "local (keyword)"
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:24.653582+00:00",
+      "payload": {
+        "message": "\ud83d\udcf0 TSLA: sentiment +1.00 (local (keyword)) \u2014 Cathie Wood Believes Bitcoin Could Resume Its Rally, But This Tesla Critic Warns Againts B",
+        "symbol": "TSLA",
+        "sentiment": 1.0
+      }
+    },
+    {
+      "type": "news_event",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:24.653609+00:00",
+      "payload": {
+        "symbol": "TSLA",
+        "headline": "\u201890% safety company\u2019: Flying car CEO touts $1B in pre-orders and weighs in on Tesla\u2019s Roadster",
+        "source": "Yahoo Finance RSS",
+        "sentiment": 0.0,
+        "engine": "local (keyword)"
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:24.653625+00:00",
+      "payload": {
+        "message": "\ud83d\udcf0 TSLA: sentiment +0.00 (local (keyword)) \u2014 \u201890% safety company\u2019: Flying car CEO touts $1B in pre-orders and weighs in on Tesla\u2019s Road",
+        "symbol": "TSLA",
+        "sentiment": 0.0
+      }
+    },
+    {
+      "type": "news_event",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:24.653647+00:00",
+      "payload": {
+        "symbol": "TSLA",
+        "headline": "Could Tesla\u2019s robotaxis become a multibillion-dollar cash machine?",
+        "source": "Yahoo Finance RSS",
+        "sentiment": 0.0,
+        "engine": "local (keyword)"
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:24.653662+00:00",
+      "payload": {
+        "message": "\ud83d\udcf0 TSLA: sentiment +0.00 (local (keyword)) \u2014 Could Tesla\u2019s robotaxis become a multibillion-dollar cash machine?",
+        "symbol": "TSLA",
+        "sentiment": 0.0
+      }
+    },
+    {
+      "type": "news_event",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:25.593988+00:00",
+      "payload": {
+        "symbol": "AMZN",
+        "headline": "Amazon Could Scrap NYC Warehouse Plans Over Mamdani's Bill. Bill Ackman: 'This Would Be Bad'",
+        "source": "Yahoo Finance RSS",
+        "sentiment": 0.0,
+        "engine": "local (keyword)"
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:25.594076+00:00",
+      "payload": {
+        "message": "\ud83d\udcf0 AMZN: sentiment +0.00 (local (keyword)) \u2014 Amazon Could Scrap NYC Warehouse Plans Over Mamdani's Bill. Bill Ackman: 'This Would Be Ba",
+        "symbol": "AMZN",
+        "sentiment": 0.0
+      }
+    },
+    {
+      "type": "news_event",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:25.594114+00:00",
+      "payload": {
+        "symbol": "AMZN",
+        "headline": "Walmart Says Instant Checkout Converted at \u201cRoughly a Third\u201d the Rate of Its Site. Amazon Was Right to Block Bots",
+        "source": "Yahoo Finance RSS",
+        "sentiment": 0.0,
+        "engine": "local (keyword)"
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:25.594129+00:00",
+      "payload": {
+        "message": "\ud83d\udcf0 AMZN: sentiment +0.00 (local (keyword)) \u2014 Walmart Says Instant Checkout Converted at \u201cRoughly a Third\u201d the Rate of Its Site. Amazon ",
+        "symbol": "AMZN",
+        "sentiment": 0.0
+      }
+    },
+    {
+      "type": "news_event",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:25.594149+00:00",
+      "payload": {
+        "symbol": "AMZN",
+        "headline": "Harvard finds just 2.9% of Americans pay for AI, and the biggest providers keep fewer than half their subscribers a year",
+        "source": "Yahoo Finance RSS",
+        "sentiment": 0.0,
+        "engine": "local (keyword)"
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:25.594160+00:00",
+      "payload": {
+        "message": "\ud83d\udcf0 AMZN: sentiment +0.00 (local (keyword)) \u2014 Harvard finds just 2.9% of Americans pay for AI, and the biggest providers keep fewer than",
+        "symbol": "AMZN",
+        "sentiment": 0.0
+      }
+    },
+    {
+      "type": "news_event",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:25.594178+00:00",
+      "payload": {
+        "symbol": "AMZN",
+        "headline": "AWS CEO Sees \u201c50 to 90%\u201d of Workloads on Open-Weights Models. That\u2019s Good News for Amazon and Alphabet",
+        "source": "Yahoo Finance RSS",
+        "sentiment": 0.0,
+        "engine": "local (keyword)"
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:25.594188+00:00",
+      "payload": {
+        "message": "\ud83d\udcf0 AMZN: sentiment +0.00 (local (keyword)) \u2014 AWS CEO Sees \u201c50 to 90%\u201d of Workloads on Open-Weights Models. That\u2019s Good News for Amazon ",
+        "symbol": "AMZN",
+        "sentiment": 0.0
+      }
+    },
+    {
+      "type": "news_event",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:25.594203+00:00",
+      "payload": {
+        "symbol": "AMZN",
+        "headline": "Wealth Tax Debate Puts Amazon Stock And Consumer Discretionary Spending In Focus",
+        "source": "Yahoo Finance RSS",
+        "sentiment": 0.0,
+        "engine": "local (keyword)"
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "news",
+      "timestamp": "2026-12-07T05:45:25.594213+00:00",
+      "payload": {
+        "message": "\ud83d\udcf0 AMZN: sentiment +0.00 (local (keyword)) \u2014 Wealth Tax Debate Puts Amazon Stock And Consumer Discretionary Spending In Focus",
+        "symbol": "AMZN",
+        "sentiment": 0.0
+      }
+    },
+    {
+      "type": "price_tick",
+      "sender": "market",
+      "timestamp": "2026-12-07T05:45:26.072093+00:00",
+      "payload": {
+        "symbol": "AAPL",
+        "price": 345.8699951171875,
+        "timestamp": "2026-12-07T05:45:26.071986+00:00",
+        "source": "yfinance",
+        "live": false,
+        "label": "DELAYED ~15 min (yfinance)",
+        "latency_ms": 477.7,
+        "change_pct": null
+      }
+    },
+    {
+      "type": "price_tick",
+      "sender": "market",
+      "timestamp": "2026-12-07T05:45:26.272889+00:00",
+      "payload": {
+        "symbol": "MSFT",
+        "price": 450.0,
+        "timestamp": "2026-12-07T05:45:26.272806+00:00",
+        "source": "yfinance",
+        "live": false,
+        "label": "DELAYED ~15 min (yfinance)",
+        "latency_ms": 200.7,
+        "change_pct": null
+      }
+    },
+    {
+      "type": "price_tick",
+      "sender": "market",
+      "timestamp": "2026-12-07T05:45:26.468133+00:00",
+      "payload": {
+        "symbol": "NVDA",
+        "price": 138.80999755859375,
+        "timestamp": "2026-12-07T05:45:26.468069+00:00",
+        "source": "yfinance",
+        "live": false,
+        "label": "DELAYED ~15 min (yfinance)",
+        "latency_ms": 195.1,
+        "change_pct": null
+      }
+    },
+    {
+      "type": "price_tick",
+      "sender": "market",
+      "timestamp": "2026-12-07T05:45:26.660378+00:00",
+      "payload": {
+        "symbol": "TSLA",
+        "price": 410.6499938964844,
+        "timestamp": "2026-12-07T05:45:26.660313+00:00",
+        "source": "yfinance",
+        "live": false,
+        "label": "DELAYED ~15 min (yfinance)",
+        "latency_ms": 192.2,
+        "change_pct": null
+      }
+    },
+    {
+      "type": "price_tick",
+      "sender": "market",
+      "timestamp": "2026-12-07T05:45:26.865434+00:00",
+      "payload": {
+        "symbol": "AMZN",
+        "price": 254.52000427246094,
+        "timestamp": "2026-12-07T05:45:26.865368+00:00",
+        "source": "yfinance",
+        "live": false,
+        "label": "DELAYED ~15 min (yfinance)",
+        "latency_ms": 205.0,
+        "change_pct": null
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "coordinator",
+      "timestamp": "2026-12-07T05:45:27.520700+00:00",
+      "payload": {
+        "message": "\ud83d\udcc8 AAPL: loaded 127 historical bars (yfinance (real))",
+        "symbol": "AAPL"
+      }
+    },
+    {
+      "type": "analyst_signal",
+      "sender": "analyst",
+      "timestamp": "2026-12-07T05:45:27.525554+00:00",
+      "payload": {
+        "symbol": "AAPL",
+        "action": "HOLD",
+        "confidence": 0.5,
+        "score": 1.0,
+        "reasoning": "price above 50-day average (trend up); RSI 41 \u2014 neutral; MACD histogram negative (momentum down); news sentiment positive (+0.60)",
+        "engine": "local",
+        "technicals": {
+          "sma20": 351.30445556640626,
+          "sma50": 344.62210571289063,
+          "rsi14": 41.351694277597375,
+          "macd": {
+            "macd": 1.0729999509807158,
+            "signal": 2.319996117333966,
+            "histogram": -1.24699616635325
+          },
+          "price": 345.8699951171875,
+          "trend": "up",
+          "volume_ratio": 0.8092243665453874
+        },
+        "sentiment": 0.6
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "analyst",
+      "timestamp": "2026-12-07T05:45:27.525588+00:00",
+      "payload": {
+        "message": "\ud83d\udcca AAPL: HOLD (conf 0.50, score +1.0) \u2014 price above 50-day average (trend up); RSI 41 \u2014 neutral; MACD histogram negative (momentum down); news sentime",
+        "symbol": "AAPL",
+        "action": "HOLD"
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "coordinator",
+      "timestamp": "2026-12-07T05:45:28.681820+00:00",
+      "payload": {
+        "message": "\ud83d\udcc8 MSFT: loaded 127 historical bars (yfinance (real))",
+        "symbol": "MSFT"
+      }
+    },
+    {
+      "type": "analyst_signal",
+      "sender": "analyst",
+      "timestamp": "2026-12-07T05:45:28.683280+00:00",
+      "payload": {
+        "symbol": "MSFT",
+        "action": "HOLD",
+        "confidence": 0.5,
+        "score": -0.5,
+        "reasoning": "price below 50-day average (trend down); RSI 17 \u2014 oversold, bounce likely; MACD histogram negative (momentum down)",
+        "engine": "local",
+        "technicals": {
+          "sma20": 496.567643737793,
+          "sma50": 514.6461877441407,
+          "rsi14": 17.258552388225326,
+          "macd": {
+            "macd": -16.370952238688005,
+            "signal": -11.21111433448183,
+            "histogram": -5.159837904206176
+          },
+          "price": 450.0,
+          "trend": "down",
+          "volume_ratio": 1.0263563727383007
+        },
+        "sentiment": -0.2
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "analyst",
+      "timestamp": "2026-12-07T05:45:28.683303+00:00",
+      "payload": {
+        "message": "\ud83d\udcca MSFT: HOLD (conf 0.50, score -0.5) \u2014 price below 50-day average (trend down); RSI 17 \u2014 oversold, bounce likely; MACD histogram negative (momentum d",
+        "symbol": "MSFT",
+        "action": "HOLD"
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "coordinator",
+      "timestamp": "2026-12-07T05:45:29.572005+00:00",
+      "payload": {
+        "message": "\ud83d\udcc8 NVDA: loaded 127 historical bars (yfinance (real))",
+        "symbol": "NVDA"
+      }
+    },
+    {
+      "type": "analyst_signal",
+      "sender": "analyst",
+      "timestamp": "2026-12-07T05:45:29.573138+00:00",
+      "payload": {
+        "symbol": "NVDA",
+        "action": "HOLD",
+        "confidence": 0.5,
+        "score": -1.0,
+        "reasoning": "price below 50-day average (trend down); RSI 42 \u2014 neutral; MACD histogram positive (momentum up); news sentiment negative (-0.40)",
+        "engine": "local",
+        "technicals": {
+          "sma20": 154.48693046569824,
+          "sma50": 192.69695419311523,
+          "rsi14": 42.28585656066396,
+          "macd": {
+            "macd": -13.591008008831864,
+            "signal": -14.425131030462152,
+            "histogram": 0.8341230216302886
+          },
+          "price": 138.80999755859375,
+          "trend": "down",
+          "volume_ratio": 0.8969782522577217
+        },
+        "sentiment": -0.4
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "analyst",
+      "timestamp": "2026-12-07T05:45:29.573158+00:00",
+      "payload": {
+        "message": "\ud83d\udcca NVDA: HOLD (conf 0.50, score -1.0) \u2014 price below 50-day average (trend down); RSI 42 \u2014 neutral; MACD histogram positive (momentum up); news sentime",
+        "symbol": "NVDA",
+        "action": "HOLD"
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "coordinator",
+      "timestamp": "2026-12-07T05:45:30.277867+00:00",
+      "payload": {
+        "message": "\ud83d\udcc8 TSLA: loaded 127 historical bars (yfinance (real))",
+        "symbol": "TSLA"
+      }
+    },
+    {
+      "type": "analyst_signal",
+      "sender": "analyst",
+      "timestamp": "2026-12-07T05:45:30.279696+00:00",
+      "payload": {
+        "symbol": "TSLA",
+        "action": "BUY",
+        "confidence": 0.7,
+        "score": 1.5,
+        "reasoning": "price above 50-day average (trend up); RSI 61 \u2014 neutral; MACD histogram positive (momentum up)",
+        "engine": "local",
+        "technicals": {
+          "sma20": 392.96299896240237,
+          "sma50": 383.04859924316406,
+          "rsi14": 60.61688829667359,
+          "macd": {
+            "macd": 9.892320155911818,
+            "signal": 6.754546289503215,
+            "histogram": 3.1377738664086037
+          },
+          "price": 410.6499938964844,
+          "trend": "up",
+          "volume_ratio": 0.9737371073541161
+        },
+        "sentiment": 0.2
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "analyst",
+      "timestamp": "2026-12-07T05:45:30.279729+00:00",
+      "payload": {
+        "message": "\ud83d\udcca TSLA: BUY (conf 0.70, score +1.5) \u2014 price above 50-day average (trend up); RSI 61 \u2014 neutral; MACD histogram positive (momentum up)",
+        "symbol": "TSLA",
+        "action": "BUY"
+      }
+    },
+    {
+      "type": "risk_verdict",
+      "sender": "risk",
+      "timestamp": "2026-12-07T05:45:30.279790+00:00",
+      "payload": {
+        "symbol": "TSLA",
+        "approved": true,
+        "reason": "within all limits",
+        "action": "BUY"
+      }
+    },
+    {
+      "type": "trade_executed",
+      "sender": "trader",
+      "timestamp": "2026-12-07T05:45:30.279828+00:00",
+      "payload": {
+        "symbol": "TSLA",
+        "action": "BUY",
+        "shares": 24,
+        "price": 410.86,
+        "fee": 1.0,
+        "reason": "price above 50-day average (trend up); RSI 61 \u2014 neutral; MACD histogram positive (momentum up)"
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "trader",
+      "timestamp": "2026-12-07T05:45:30.279847+00:00",
+      "payload": {
+        "message": "\ud83d\udcb0 EXECUTED BUY 24 TSLA @ $410.86 (fee $1.00)",
+        "symbol": "TSLA",
+        "action": "BUY"
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "coordinator",
+      "timestamp": "2026-12-07T05:45:31.067687+00:00",
+      "payload": {
+        "message": "\ud83d\udcc8 AMZN: loaded 127 historical bars (yfinance (real))",
+        "symbol": "AMZN"
+      }
+    },
+    {
+      "type": "analyst_signal",
+      "sender": "analyst",
+      "timestamp": "2026-12-07T05:45:31.069677+00:00",
+      "payload": {
+        "symbol": "AMZN",
+        "action": "SELL",
+        "confidence": 0.7,
+        "score": -1.5,
+        "reasoning": "price below 50-day average (trend down); RSI 48 \u2014 neutral; MACD histogram negative (momentum down)",
+        "engine": "local",
+        "technicals": {
+          "sma20": 259.16900024414065,
+          "sma50": 255.89539978027344,
+          "rsi14": 47.88751088523534,
+          "macd": {
+            "macd": -0.08966590409823993,
+            "signal": 0.19040401208806926,
+            "histogram": -0.28006991618630916
+          },
+          "price": 254.52000427246094,
+          "trend": "down",
+          "volume_ratio": 0.8354546579693559
+        },
+        "sentiment": 0.0
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "analyst",
+      "timestamp": "2026-12-07T05:45:31.069708+00:00",
+      "payload": {
+        "message": "\ud83d\udcca AMZN: SELL (conf 0.70, score -1.5) \u2014 price below 50-day average (trend down); RSI 48 \u2014 neutral; MACD histogram negative (momentum down)",
+        "symbol": "AMZN",
+        "action": "SELL"
+      }
+    },
+    {
+      "type": "risk_verdict",
+      "sender": "risk",
+      "timestamp": "2026-12-07T05:45:31.069767+00:00",
+      "payload": {
+        "symbol": "AMZN",
+        "approved": true,
+        "reason": "within all limits",
+        "action": "SELL"
+      }
+    },
+    {
+      "type": "price_tick",
+      "sender": "market",
+      "timestamp": "2026-12-07T05:45:31.701710+00:00",
+      "payload": {
+        "symbol": "AAPL",
+        "price": 345.8699951171875,
+        "timestamp": "2026-12-07T05:45:31.701643+00:00",
+        "source": "yfinance",
+        "live": false,
+        "label": "DELAYED ~15 min (yfinance)",
+        "latency_ms": 631.8,
+        "change_pct": null
+      }
+    },
+    {
+      "type": "price_tick",
+      "sender": "market",
+      "timestamp": "2026-12-07T05:45:31.969331+00:00",
+      "payload": {
+        "symbol": "MSFT",
+        "price": 450.0,
+        "timestamp": "2026-12-07T05:45:31.969207+00:00",
+        "source": "yfinance",
+        "live": false,
+        "label": "DELAYED ~15 min (yfinance)",
+        "latency_ms": 267.5,
+        "change_pct": null
+      }
+    },
+    {
+      "type": "price_tick",
+      "sender": "market",
+      "timestamp": "2026-12-07T05:45:32.172041+00:00",
+      "payload": {
+        "symbol": "NVDA",
+        "price": 138.80999755859375,
+        "timestamp": "2026-12-07T05:45:32.171962+00:00",
+        "source": "yfinance",
+        "live": false,
+        "label": "DELAYED ~15 min (yfinance)",
+        "latency_ms": 202.6,
+        "change_pct": null
+      }
+    },
+    {
+      "type": "price_tick",
+      "sender": "market",
+      "timestamp": "2026-12-07T05:45:32.369891+00:00",
+      "payload": {
+        "symbol": "TSLA",
+        "price": 410.6499938964844,
+        "timestamp": "2026-12-07T05:45:32.369757+00:00",
+        "source": "yfinance",
+        "live": false,
+        "label": "DELAYED ~15 min (yfinance)",
+        "latency_ms": 197.7,
+        "change_pct": null
+      }
+    },
+    {
+      "type": "price_tick",
+      "sender": "market",
+      "timestamp": "2026-12-07T05:45:32.565217+00:00",
+      "payload": {
+        "symbol": "AMZN",
+        "price": 254.52000427246094,
+        "timestamp": "2026-12-07T05:45:32.563791+00:00",
+        "source": "yfinance",
+        "live": false,
+        "label": "DELAYED ~15 min (yfinance)",
+        "latency_ms": 193.8,
+        "change_pct": null
+      }
+    },
+    {
+      "type": "analyst_signal",
+      "sender": "analyst",
+      "timestamp": "2026-12-07T05:45:32.566379+00:00",
+      "payload": {
+        "symbol": "AAPL",
+        "action": "HOLD",
+        "confidence": 0.5,
+        "score": 1.0,
+        "reasoning": "price above 50-day average (trend up); RSI 41 \u2014 neutral; MACD histogram negative (momentum down); news sentiment positive (+0.60)",
+        "engine": "local",
+        "technicals": {
+          "sma20": 351.30445556640626,
+          "sma50": 344.62210571289063,
+          "rsi14": 41.351694277597375,
+          "macd": {
+            "macd": 1.0729999509807158,
+            "signal": 2.319996117333966,
+            "histogram": -1.24699616635325
+          },
+          "price": 345.8699951171875,
+          "trend": "up",
+          "volume_ratio": 0.8092243665453874
+        },
+        "sentiment": 0.6
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "analyst",
+      "timestamp": "2026-12-07T05:45:32.566413+00:00",
+      "payload": {
+        "message": "\ud83d\udcca AAPL: HOLD (conf 0.50, score +1.0) \u2014 price above 50-day average (trend up); RSI 41 \u2014 neutral; MACD histogram negative (momentum down); news sentime",
+        "symbol": "AAPL",
+        "action": "HOLD"
+      }
+    },
+    {
+      "type": "analyst_signal",
+      "sender": "analyst",
+      "timestamp": "2026-12-07T05:45:32.567628+00:00",
+      "payload": {
+        "symbol": "MSFT",
+        "action": "HOLD",
+        "confidence": 0.5,
+        "score": -0.5,
+        "reasoning": "price below 50-day average (trend down); RSI 17 \u2014 oversold, bounce likely; MACD histogram negative (momentum down)",
+        "engine": "local",
+        "technicals": {
+          "sma20": 496.567643737793,
+          "sma50": 514.6461877441407,
+          "rsi14": 17.258552388225326,
+          "macd": {
+            "macd": -16.370952238688005,
+            "signal": -11.21111433448183,
+            "histogram": -5.159837904206176
+          },
+          "price": 450.0,
+          "trend": "down",
+          "volume_ratio": 1.0263563727383007
+        },
+        "sentiment": -0.2
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "analyst",
+      "timestamp": "2026-12-07T05:45:32.567647+00:00",
+      "payload": {
+        "message": "\ud83d\udcca MSFT: HOLD (conf 0.50, score -0.5) \u2014 price below 50-day average (trend down); RSI 17 \u2014 oversold, bounce likely; MACD histogram negative (momentum d",
+        "symbol": "MSFT",
+        "action": "HOLD"
+      }
+    },
+    {
+      "type": "analyst_signal",
+      "sender": "analyst",
+      "timestamp": "2026-12-07T05:45:32.568676+00:00",
+      "payload": {
+        "symbol": "NVDA",
+        "action": "HOLD",
+        "confidence": 0.5,
+        "score": -1.0,
+        "reasoning": "price below 50-day average (trend down); RSI 42 \u2014 neutral; MACD histogram positive (momentum up); news sentiment negative (-0.40)",
+        "engine": "local",
+        "technicals": {
+          "sma20": 154.48693046569824,
+          "sma50": 192.69695419311523,
+          "rsi14": 42.28585656066396,
+          "macd": {
+            "macd": -13.591008008831864,
+            "signal": -14.425131030462152,
+            "histogram": 0.8341230216302886
+          },
+          "price": 138.80999755859375,
+          "trend": "down",
+          "volume_ratio": 0.8969782522577217
+        },
+        "sentiment": -0.4
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "analyst",
+      "timestamp": "2026-12-07T05:45:32.568689+00:00",
+      "payload": {
+        "message": "\ud83d\udcca NVDA: HOLD (conf 0.50, score -1.0) \u2014 price below 50-day average (trend down); RSI 42 \u2014 neutral; MACD histogram positive (momentum up); news sentime",
+        "symbol": "NVDA",
+        "action": "HOLD"
+      }
+    },
+    {
+      "type": "analyst_signal",
+      "sender": "analyst",
+      "timestamp": "2026-12-07T05:45:32.569833+00:00",
+      "payload": {
+        "symbol": "TSLA",
+        "action": "BUY",
+        "confidence": 0.7,
+        "score": 1.5,
+        "reasoning": "price above 50-day average (trend up); RSI 61 \u2014 neutral; MACD histogram positive (momentum up)",
+        "engine": "local",
+        "technicals": {
+          "sma20": 392.96299896240237,
+          "sma50": 383.04859924316406,
+          "rsi14": 60.61688829667359,
+          "macd": {
+            "macd": 9.892320155911818,
+            "signal": 6.754546289503215,
+            "histogram": 3.1377738664086037
+          },
+          "price": 410.6499938964844,
+          "trend": "up",
+          "volume_ratio": 0.9737371073541161
+        },
+        "sentiment": 0.2
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "analyst",
+      "timestamp": "2026-12-07T05:45:32.569850+00:00",
+      "payload": {
+        "message": "\ud83d\udcca TSLA: BUY (conf 0.70, score +1.5) \u2014 price above 50-day average (trend up); RSI 61 \u2014 neutral; MACD histogram positive (momentum up)",
+        "symbol": "TSLA",
+        "action": "BUY"
+      }
+    },
+    {
+      "type": "risk_verdict",
+      "sender": "risk",
+      "timestamp": "2026-12-07T05:45:32.569912+00:00",
+      "payload": {
+        "symbol": "TSLA",
+        "approved": true,
+        "reason": "within all limits",
+        "action": "BUY"
+      }
+    },
+    {
+      "type": "trade_executed",
+      "sender": "trader",
+      "timestamp": "2026-12-07T05:45:32.569939+00:00",
+      "payload": {
+        "symbol": "TSLA",
+        "action": "BUY",
+        "shares": 24,
+        "price": 410.86,
+        "fee": 1.0,
+        "reason": "price above 50-day average (trend up); RSI 61 \u2014 neutral; MACD histogram positive (momentum up)"
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "trader",
+      "timestamp": "2026-12-07T05:45:32.569955+00:00",
+      "payload": {
+        "message": "\ud83d\udcb0 EXECUTED BUY 24 TSLA @ $410.86 (fee $1.00)",
+        "symbol": "TSLA",
+        "action": "BUY"
+      }
+    },
+    {
+      "type": "analyst_signal",
+      "sender": "analyst",
+      "timestamp": "2026-12-07T05:45:32.571070+00:00",
+      "payload": {
+        "symbol": "AMZN",
+        "action": "SELL",
+        "confidence": 0.7,
+        "score": -1.5,
+        "reasoning": "price below 50-day average (trend down); RSI 48 \u2014 neutral; MACD histogram negative (momentum down)",
+        "engine": "local",
+        "technicals": {
+          "sma20": 259.16900024414065,
+          "sma50": 255.89539978027344,
+          "rsi14": 47.88751088523534,
+          "macd": {
+            "macd": -0.08966590409823993,
+            "signal": 0.19040401208806926,
+            "histogram": -0.28006991618630916
+          },
+          "price": 254.52000427246094,
+          "trend": "down",
+          "volume_ratio": 0.8354546579693559
+        },
+        "sentiment": 0.0
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "analyst",
+      "timestamp": "2026-12-07T05:45:32.571083+00:00",
+      "payload": {
+        "message": "\ud83d\udcca AMZN: SELL (conf 0.70, score -1.5) \u2014 price below 50-day average (trend down); RSI 48 \u2014 neutral; MACD histogram negative (momentum down)",
+        "symbol": "AMZN",
+        "action": "SELL"
+      }
+    },
+    {
+      "type": "risk_verdict",
+      "sender": "risk",
+      "timestamp": "2026-12-07T05:45:32.571106+00:00",
+      "payload": {
+        "symbol": "AMZN",
+        "approved": true,
+        "reason": "within all limits",
+        "action": "SELL"
+      }
+    },
+    {
+      "type": "price_tick",
+      "sender": "market",
+      "timestamp": "2026-12-07T05:45:32.672645+00:00",
+      "payload": {
+        "symbol": "AAPL",
+        "price": 345.8699951171875,
+        "timestamp": "2026-12-07T05:45:32.672579+00:00",
+        "source": "yfinance",
+        "live": false,
+        "label": "DELAYED ~15 min (yfinance)",
+        "latency_ms": 101.4,
+        "change_pct": null
+      }
+    },
+    {
+      "type": "price_tick",
+      "sender": "market",
+      "timestamp": "2026-12-07T05:45:32.767397+00:00",
+      "payload": {
+        "symbol": "MSFT",
+        "price": 450.0,
+        "timestamp": "2026-12-07T05:45:32.767333+00:00",
+        "source": "yfinance",
+        "live": false,
+        "label": "DELAYED ~15 min (yfinance)",
+        "latency_ms": 94.7,
+        "change_pct": null
+      }
+    },
+    {
+      "type": "price_tick",
+      "sender": "market",
+      "timestamp": "2026-12-07T05:45:32.872331+00:00",
+      "payload": {
+        "symbol": "NVDA",
+        "price": 138.80999755859375,
+        "timestamp": "2026-12-07T05:45:32.872269+00:00",
+        "source": "yfinance",
+        "live": false,
+        "label": "DELAYED ~15 min (yfinance)",
+        "latency_ms": 104.8,
+        "change_pct": null
+      }
+    },
+    {
+      "type": "price_tick",
+      "sender": "market",
+      "timestamp": "2026-12-07T05:45:32.964871+00:00",
+      "payload": {
+        "symbol": "TSLA",
+        "price": 410.6499938964844,
+        "timestamp": "2026-12-07T05:45:32.964807+00:00",
+        "source": "yfinance",
+        "live": false,
+        "label": "DELAYED ~15 min (yfinance)",
+        "latency_ms": 92.5,
+        "change_pct": null
+      }
+    },
+    {
+      "type": "price_tick",
+      "sender": "market",
+      "timestamp": "2026-12-07T05:45:33.091210+00:00",
+      "payload": {
+        "symbol": "AMZN",
+        "price": 254.52000427246094,
+        "timestamp": "2026-12-07T05:45:33.091132+00:00",
+        "source": "yfinance",
+        "live": false,
+        "label": "DELAYED ~15 min (yfinance)",
+        "latency_ms": 125.3,
+        "change_pct": null
+      }
+    },
+    {
+      "type": "analyst_signal",
+      "sender": "analyst",
+      "timestamp": "2026-12-07T05:45:33.092297+00:00",
+      "payload": {
+        "symbol": "AAPL",
+        "action": "HOLD",
+        "confidence": 0.5,
+        "score": 1.0,
+        "reasoning": "price above 50-day average (trend up); RSI 41 \u2014 neutral; MACD histogram negative (momentum down); news sentiment positive (+0.60)",
+        "engine": "local",
+        "technicals": {
+          "sma20": 351.30445556640626,
+          "sma50": 344.62210571289063,
+          "rsi14": 41.351694277597375,
+          "macd": {
+            "macd": 1.0729999509807158,
+            "signal": 2.319996117333966,
+            "histogram": -1.24699616635325
+          },
+          "price": 345.8699951171875,
+          "trend": "up",
+          "volume_ratio": 0.8092243665453874
+        },
+        "sentiment": 0.6
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "analyst",
+      "timestamp": "2026-12-07T05:45:33.092316+00:00",
+      "payload": {
+        "message": "\ud83d\udcca AAPL: HOLD (conf 0.50, score +1.0) \u2014 price above 50-day average (trend up); RSI 41 \u2014 neutral; MACD histogram negative (momentum down); news sentime",
+        "symbol": "AAPL",
+        "action": "HOLD"
+      }
+    },
+    {
+      "type": "analyst_signal",
+      "sender": "analyst",
+      "timestamp": "2026-12-07T05:45:33.093348+00:00",
+      "payload": {
+        "symbol": "MSFT",
+        "action": "HOLD",
+        "confidence": 0.5,
+        "score": -0.5,
+        "reasoning": "price below 50-day average (trend down); RSI 17 \u2014 oversold, bounce likely; MACD histogram negative (momentum down)",
+        "engine": "local",
+        "technicals": {
+          "sma20": 496.567643737793,
+          "sma50": 514.6461877441407,
+          "rsi14": 17.258552388225326,
+          "macd": {
+            "macd": -16.370952238688005,
+            "signal": -11.21111433448183,
+            "histogram": -5.159837904206176
+          },
+          "price": 450.0,
+          "trend": "down",
+          "volume_ratio": 1.0263563727383007
+        },
+        "sentiment": -0.2
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "analyst",
+      "timestamp": "2026-12-07T05:45:33.093361+00:00",
+      "payload": {
+        "message": "\ud83d\udcca MSFT: HOLD (conf 0.50, score -0.5) \u2014 price below 50-day average (trend down); RSI 17 \u2014 oversold, bounce likely; MACD histogram negative (momentum d",
+        "symbol": "MSFT",
+        "action": "HOLD"
+      }
+    },
+    {
+      "type": "analyst_signal",
+      "sender": "analyst",
+      "timestamp": "2026-12-07T05:45:33.097422+00:00",
+      "payload": {
+        "symbol": "NVDA",
+        "action": "HOLD",
+        "confidence": 0.5,
+        "score": -1.0,
+        "reasoning": "price below 50-day average (trend down); RSI 42 \u2014 neutral; MACD histogram positive (momentum up); news sentiment negative (-0.40)",
+        "engine": "local",
+        "technicals": {
+          "sma20": 154.48693046569824,
+          "sma50": 192.69695419311523,
+          "rsi14": 42.28585656066396,
+          "macd": {
+            "macd": -13.591008008831864,
+            "signal": -14.425131030462152,
+            "histogram": 0.8341230216302886
+          },
+          "price": 138.80999755859375,
+          "trend": "down",
+          "volume_ratio": 0.8969782522577217
+        },
+        "sentiment": -0.4
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "analyst",
+      "timestamp": "2026-12-07T05:45:33.097438+00:00",
+      "payload": {
+        "message": "\ud83d\udcca NVDA: HOLD (conf 0.50, score -1.0) \u2014 price below 50-day average (trend down); RSI 42 \u2014 neutral; MACD histogram positive (momentum up); news sentime",
+        "symbol": "NVDA",
+        "action": "HOLD"
+      }
+    },
+    {
+      "type": "analyst_signal",
+      "sender": "analyst",
+      "timestamp": "2026-12-07T05:45:33.154335+00:00",
+      "payload": {
+        "symbol": "TSLA",
+        "action": "BUY",
+        "confidence": 0.7,
+        "score": 1.5,
+        "reasoning": "price above 50-day average (trend up); RSI 61 \u2014 neutral; MACD histogram positive (momentum up)",
+        "engine": "local",
+        "technicals": {
+          "sma20": 392.96299896240237,
+          "sma50": 383.04859924316406,
+          "rsi14": 60.61688829667359,
+          "macd": {
+            "macd": 9.892320155911818,
+            "signal": 6.754546289503215,
+            "histogram": 3.1377738664086037
+          },
+          "price": 410.6499938964844,
+          "trend": "up",
+          "volume_ratio": 0.9737371073541161
+        },
+        "sentiment": 0.2
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "analyst",
+      "timestamp": "2026-12-07T05:45:33.154392+00:00",
+      "payload": {
+        "message": "\ud83d\udcca TSLA: BUY (conf 0.70, score +1.5) \u2014 price above 50-day average (trend up); RSI 61 \u2014 neutral; MACD histogram positive (momentum up)",
+        "symbol": "TSLA",
+        "action": "BUY"
+      }
+    },
+    {
+      "type": "risk_verdict",
+      "sender": "risk",
+      "timestamp": "2026-12-07T05:45:33.154451+00:00",
+      "payload": {
+        "symbol": "TSLA",
+        "approved": true,
+        "reason": "within all limits",
+        "action": "BUY"
+      }
+    },
+    {
+      "type": "trade_executed",
+      "sender": "trader",
+      "timestamp": "2026-12-07T05:45:33.154478+00:00",
+      "payload": {
+        "symbol": "TSLA",
+        "action": "BUY",
+        "shares": 24,
+        "price": 410.86,
+        "fee": 1.0,
+        "reason": "price above 50-day average (trend up); RSI 61 \u2014 neutral; MACD histogram positive (momentum up)"
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "trader",
+      "timestamp": "2026-12-07T05:45:33.154494+00:00",
+      "payload": {
+        "message": "\ud83d\udcb0 EXECUTED BUY 24 TSLA @ $410.86 (fee $1.00)",
+        "symbol": "TSLA",
+        "action": "BUY"
+      }
+    },
+    {
+      "type": "analyst_signal",
+      "sender": "analyst",
+      "timestamp": "2026-12-07T05:45:33.159316+00:00",
+      "payload": {
+        "symbol": "AMZN",
+        "action": "SELL",
+        "confidence": 0.7,
+        "score": -1.5,
+        "reasoning": "price below 50-day average (trend down); RSI 48 \u2014 neutral; MACD histogram negative (momentum down)",
+        "engine": "local",
+        "technicals": {
+          "sma20": 259.16900024414065,
+          "sma50": 255.89539978027344,
+          "rsi14": 47.88751088523534,
+          "macd": {
+            "macd": -0.08966590409823993,
+            "signal": 0.19040401208806926,
+            "histogram": -0.28006991618630916
+          },
+          "price": 254.52000427246094,
+          "trend": "down",
+          "volume_ratio": 0.8354546579693559
+        },
+        "sentiment": 0.0
+      }
+    },
+    {
+      "type": "agent_message",
+      "sender": "analyst",
+      "timestamp": "2026-12-07T05:45:33.159347+00:00",
+      "payload": {
+        "message": "\ud83d\udcca AMZN: SELL (conf 0.70, score -1.5) \u2014 price below 50-day average (trend down); RSI 48 \u2014 neutral; MACD histogram negative (momentum down)",
+        "symbol": "AMZN",
+        "action": "SELL"
+      }
+    },
+    {
+      "type": "risk_verdict",
+      "sender": "risk",
+      "timestamp": "2026-12-07T05:45:33.159380+00:00",
+      "payload": {
+        "symbol": "AMZN",
+        "approved": true,
+        "reason": "within all limits",
+        "action": "SELL"
+      }
+    }
+  ]
+}
